@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SciMath Portal | Interactive STEM Learning Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.78);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        html.dark {
+            --glass-bg: rgba(15, 23, 42, 0.78);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.7);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- Interactive Floating STEM Canvas Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Navigation Header -->
+    <header class="sticky top-0 z-40 glass-card border-b border-slate-200/60 dark:border-slate-800/60">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-purple-600 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+                    <i data-lucide="atom" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="font-extrabold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-emerald-600 dark:from-indigo-400 dark:to-emerald-400">
+                        SciMath Portal
+                    </span>
+                    <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                        STEM Hub v2.0
+                    </span>
+                </div>
+            </div>
+
+            <!-- Right Header Controls -->
+            <div class="flex items-center gap-3">
+                <div id="nav-user-pill" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm font-medium">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="nav-username-display" class="text-slate-700 dark:text-slate-200">Guest Explorer</span>
+                </div>
+
+                <button id="theme-toggle" aria-label="Toggle Dark Mode" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <i data-lucide="moon" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                    <i data-lucide="sun" class="w-5 h-5 block dark:hidden text-indigo-600"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12">
+
+        <!-- 1. Hero & Interactive Name Entry Section -->
+        <section class="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+            <!-- Decorative ambient blobs -->
+            <div class="absolute -top-24 -right-24 w-64 h-64 bg-indigo-500/10 dark:bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-emerald-500/10 dark:bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200/80 dark:border-indigo-800/80 text-indigo-600 dark:text-indigo-300 text-xs font-semibold uppercase tracking-wider">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        Unified Learning Dashboard
+                    </div>
+
+                    <h1 id="dynamic-greeting" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                        Welcome, <span class="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-500 dark:from-indigo-400 dark:via-purple-400 dark:to-emerald-400" id="hero-name-span">Future Scientist!</span>
+                    </h1>
+
+                    <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+                        Personalize your student profile below. Your name and assessment scores synchronize automatically across the <strong class="font-semibold text-emerald-600 dark:text-emerald-400">Science Lab</strong> and <strong class="font-semibold text-indigo-600 dark:text-indigo-400">Math Studio</strong> modules.
+                    </p>
+                </div>
+
+                <!-- Student Profile Card -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white/90 dark:bg-slate-900/90 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                        <label for="student-name-input" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2 flex items-center justify-between">
+                            <span>Student Explorer Profile</span>
+                            <span id="profile-saved-badge" class="hidden items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Synced
+                            </span>
+                        </label>
+                        
+                        <form id="name-form" class="space-y-3">
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                    <i data-lucide="user" class="w-4 h-4"></i>
+                                </div>
+                                <input 
+                                    type="text" 
+                                    id="student-name-input" 
+                                    placeholder="Enter your full name or nickname..." 
+                                    maxlength="32"
+                                    required
+                                    class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all text-sm sm:text-base"
+                                >
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-indigo-500/20 transition-all flex items-center justify-center gap-2">
+                                    <i data-lucide="save" class="w-4 h-4"></i>
+                                    Save Profile
+                                </button>
+                                <button type="button" id="clear-name-btn" title="Clear Name" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-sm font-medium transition-all">
+                                    Clear
+                                </button>
+                            </div>
+                        </form>
+                        <p class="mt-3 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                            <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-indigo-500"></i>
+                            Stored locally under key <code class="font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-indigo-600 dark:text-indigo-400">scimath_user</code>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Interactive App Launcher Cards -->
+        <section class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
+                        <i data-lucide="rocket" class="w-6 h-6 text-indigo-600 dark:text-indigo-400"></i>
+                        Interactive Learning Modules
+                    </h2>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm mt-1">
+                        Launch a module below or simulate a test completion to preview live dashboard updates.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+                
+                <!-- SCIENCE APP CARD -->
+                <div class="group glass-card rounded-3xl p-6 sm:p-8 border-2 border-transparent hover:border-emerald-500/40 dark:hover:border-emerald-400/40 transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-40 h-40 bg-emerald-500/10 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110 pointer-events-none"></div>
+                    
+                    <div>
+                        <div class="flex items-start justify-between gap-4 mb-6">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg shadow-emerald-500/25 group-hover:rotate-6 transition-transform">
+                                <i data-lucide="flask-conical" class="w-7 h-7"></i>
+                            </div>
+                            <span id="science-card-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                Not Started
+                            </span>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                            Science Exploration Lab
+                        </h3>
+                        <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-6">
+                            Dive into interactive physics simulations, chemical reaction balancing, and cellular biology challenges. Connects directly to <code class="font-mono text-xs bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded">science.html</code>.
+                        </p>
+
+                        <!-- Topic Pills -->
+                        <div class="flex flex-wrap gap-2 mb-8">
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">Physics</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">Chemistry</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">Biology</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 pt-4 border-t border-slate-200/70 dark:border-slate-800">
+                        <a href="science.html" data-app="science" data-target="science.html" class="launch-app-btn w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-sm shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2">
+                            <span>Launch Science App</span>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                        </a>
+                        <button type="button" onclick="simulateScore('science')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-50/80 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-medium text-xs transition-colors flex items-center justify-center gap-1.5 border border-emerald-200/60 dark:border-emerald-800/60">
+                            <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+                            Simulate Sample Science Score
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MATH APP CARD -->
+                <div class="group glass-card rounded-3xl p-6 sm:p-8 border-2 border-transparent hover:border-indigo-500/40 dark:hover:border-indigo-400/40 transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-40 h-40 bg-indigo-500/10 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110 pointer-events-none"></div>
+                    
+                    <div>
+                        <div class="flex items-start justify-between gap-4 mb-6">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 group-hover:-rotate-6 transition-transform">
+                                <i data-lucide="sigma" class="w-7 h-7"></i>
+                            </div>
+                            <span id="math-card-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                Not Started
+                            </span>
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                            Mathematics Problem Studio
+                        </h3>
+                        <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-6">
+                            Master algebraic equations, geometric proofs, and calculus visualizations through step-by-step interactive problem sets. Connects directly to <code class="font-mono text-xs bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 px-1.5 py-0.5 rounded">math.html</code>.
+                        </p>
+
+                        <!-- Topic Pills -->
+                        <div class="flex flex-wrap gap-2 mb-8">
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300">Algebra</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300">Geometry</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300">Calculus</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 pt-4 border-t border-slate-200/70 dark:border-slate-800">
+                        <a href="math.html" data-app="math" data-target="math.html" class="launch-app-btn w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 transition-all flex items-center justify-center gap-2">
+                            <span>Launch Math App</span>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                        </a>
+                        <button type="button" onclick="simulateScore('math')" class="w-full py-2.5 px-4 rounded-xl bg-indigo-50/80 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-medium text-xs transition-colors flex items-center justify-center gap-1.5 border border-indigo-200/60 dark:border-indigo-800/60">
+                            <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+                            Simulate Sample Math Score
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 3. Live Results Dashboard Section -->
+        <section id="results-dashboard" class="glass-card rounded-3xl p-6 sm:p-8 space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-6">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <div class="p-2 rounded-xl bg-amber-100 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400">
+                            <i data-lucide="trophy" class="w-5 h-5"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">
+                            Live Performance Report
+                        </h2>
+                    </div>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm mt-1">
+                        Real-time assessment telemetry synced for <strong id="report-student-name" class="text-slate-900 dark:text-white">Guest Explorer</strong>
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button type="button" id="refresh-results-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all flex items-center gap-1.5">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        Sync Now
+                    </button>
+                    <button type="button" id="reset-progress-btn" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-800/60 text-xs font-semibold transition-all flex items-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        Reset Progress
+                    </button>
+                </div>
+            </div>
+
+            <!-- Overall Combined Progress Bar -->
+            <div class="bg-slate-50/90 dark:bg-slate-900/70 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-bold text-slate-800 dark:text-slate-100">Combined STEM Mastery</span>
+                        <span id="overall-rank-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                            Novice Explorer
+                        </span>
+                    </div>
+                    <span id="combined-percentage-text" class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">0%</span>
+                </div>
+                <div class="w-full h-3.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
+                    <div id="combined-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-600 transition-all duration-700 ease-out" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400 mt-2">
+                    <span id="modules-completed-count">0 of 2 Modules Completed</span>
+                    <span id="total-points-display">Total Points: 0</span>
+                </div>
+            </div>
+
+            <!-- Two Detailed Subject Result Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Science Result Panel -->
+                <div class="rounded-2xl p-5 sm:p-6 bg-white/80 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                <h3 class="font-bold text-lg text-slate-900 dark:text-white">Science Lab Results</h3>
+                            </div>
+                            <span id="sci-status-pill" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                                Pending
+                            </span>
+                        </div>
+
+                        <div id="sci-empty-state" class="py-6 text-center space-y-2">
+                            <p class="text-sm text-slate-500 dark:text-slate-400">No Science assessment data recorded yet.</p>
+                            <p class="text-xs text-slate-400 dark:text-slate-500">Complete <code class="font-mono">science.html</code> or click "Simulate Sample Science Score".</p>
+                        </div>
+
+                        <div id="sci-data-state" class="hidden space-y-4">
+                            <div class="grid grid-cols-3 gap-3 text-center">
+                                <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50">
+                                    <div class="text-xs text-slate-500 dark:text-slate-400">Score</div>
+                                    <div id="sci-score-val" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">--</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50">
+                                    <div class="text-xs text-slate-500 dark:text-slate-400">Accuracy</div>
+                                    <div id="sci-accuracy-val" class="text-lg font-extrabold text-slate-800 dark:text-white mt-0.5">--%</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50">
+                                    <div class="text-xs text-slate-500 dark:text-slate-400">Badge</div>
+                                    <div id="sci-badge-val" class="text-xs font-bold text-amber-600 dark:text-amber-400 mt-1.5 truncate">--</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+                                <span id="sci-topic-val">Topic: General Science</span>
+                                <span id="sci-time-val">Updated: --</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Math Result Panel -->
+                <div class="rounded-2xl p-5 sm:p-6 bg-white/80 dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-3 h-3 rounded-full bg-indigo-500"></span>
+                                <h3 class="font-bold text-lg text-slate-900 dark:text-white">Math Studio Results</h3>
+                            </div>
+                            <span id="math-status-pill" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                                Pending
+                            </span>
+                        </div>
+
+                        <div id="math-empty-state" class="py-6 text-center space-y-2">
+                            <p class="text-sm text-slate-500 dark:text-slate-400">No Mathematics assessment data recorded yet.</p>
+                            <p class="text-xs text-slate-400 dark:text-slate-500">Complete <code class="font-mono">math.html</code> or click "Simulate Sample Math Score".</p>
+                        </div>
+
+                        <div id="math-data-state" class="hidden space-y-4">
+                            <div class="grid grid-cols-3 gap-3 text-center">
+                                <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
+                                    <div class="text-xs text-slate-500 dark:text-slate-400">Score</div>
+                                    <div id="math-score-val" class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400 mt-0.5">--</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
+                                    <div class="text-xs text-slate-500 dark:text-slate-400">Accuracy</div>
+                                    <div id="math-accuracy-val" class="text-lg font-extrabold text-slate-800 dark:text-white mt-0.5">--%</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
+                                    <div class="text-xs text-slate-500 dark:text-slate-400">Badge</div>
+                                    <div id="math-badge-val" class="text-xs font-bold text-amber-600 dark:text-amber-400 mt-1.5 truncate">--</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+                                <span id="math-topic-val">Topic: Core Mathematics</span>
+                                <span id="math-time-val">Updated: --</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Collapsible Developer Integration Guide -->
+            <div class="border-t border-slate-200/80 dark:border-slate-800 pt-6">
+                <button type="button" id="toggle-dev-docs" class="w-full flex items-center justify-between text-left p-3.5 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 dark:bg-slate-800/60 dark:hover:bg-slate-800 transition-colors">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="code-2" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+                        <span class="font-semibold text-sm text-slate-800 dark:text-slate-200">
+                            Developer Integration Guide: How to Connect <code class="font-mono text-emerald-600 dark:text-emerald-400">science.html</code> &amp; <code class="font-mono text-indigo-600 dark:text-indigo-400">math.html</code>
+                        </span>
+                    </div>
+                    <i data-lucide="chevron-down" id="dev-docs-chevron" class="w-5 h-5 text-slate-500 transition-transform duration-200"></i>
+                </button>
+
+                <div id="dev-docs-content" class="hidden mt-4 p-5 rounded-2xl bg-slate-900 text-slate-200 text-xs sm:text-sm space-y-4 border border-slate-800">
+                    <p class="text-slate-300 leading-relaxed">
+                        Place <code class="text-emerald-400 font-mono">science.html</code> and <code class="text-indigo-400 font-mono">math.html</code> in the same folder as this <code class="text-amber-300 font-mono">index.html</code> file. Use the following <code class="font-mono">localStorage</code> schema inside your separate apps so results appear automatically on this dashboard:
+                    </p>
+                    
+                    <div class="relative">
+                        <button type="button" id="copy-snippet-btn" class="absolute top-3 right-3 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1.5 border border-slate-700 transition-colors">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span id="copy-btn-text">Copy Code</span>
+                        </button>
+<pre id="integration-code-snippet" class="font-mono text-xs overflow-x-auto p-4 rounded-xl bg-slate-950 text-emerald-300 border border-slate-800/90 leading-relaxed">// 1. Read the active student's name in science.html or math.html:
+const studentName = localStorage.getItem('scimath_user') || 'Guest Explorer';
+
+// 2. Save Science App completion results (in science.html):
+localStorage.setItem('science_result', JSON.stringify({
+    score: 9,
+    total: 10,
+    accuracy: 90,
+    badge: 'Lab Master',
+    topic: 'Chemistry & Physics',
+    completed: true,
+    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+}));
+
+// 3. Save Math App completion results (in math.html):
+localStorage.setItem('math_result', JSON.stringify({
+    score: 10,
+    total: 10,
+    accuracy: 100,
+    badge: 'Euler Prodigy',
+    topic: 'Algebra & Calculus',
+    completed: true,
+    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+}));</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Fallback Modal if science.html or math.html is not yet created -->
+    <div id="missing-file-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-5 transform transition-all">
+            <div class="flex items-start justify-between">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                    <i data-lucide="file-warning" class="w-6 h-6"></i>
+                </div>
+                <button type="button" onclick="closeModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-2">
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white">
+                    Module File <code id="modal-filename" class="text-indigo-600 dark:text-indigo-400 font-mono">science.html</code> Not Found
+                </h3>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    It looks like <strong id="modal-filename-bold">science.html</strong> hasn't been created in this directory yet. Once you save that file alongside <code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">index.html</code>, this button will launch it directly!
+                </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 text-xs text-slate-600 dark:text-slate-300">
+                Want to test how the dashboard displays scores right now? Click <strong>Simulate Completion</strong> below.
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+                <button type="button" id="modal-simulate-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md transition-colors flex items-center justify-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    Simulate Completion
+                </button>
+                <button type="button" onclick="closeModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium text-sm transition-colors">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200/70 dark:border-slate-800/70 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p>SciMath Portal &bull; Interactive STEM Learning Environment</p>
+            <p>Powered by LocalStorage Cross-Page Sync</p>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // Storage Keys Constants
+        const STORAGE_KEYS = {
+            USER: 'scimath_user',
+            SCIENCE: 'science_result',
+            MATH: 'math_result',
+            THEME: 'scimath_theme'
+        };
+
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // ==========================================
+        // 1. THEME MANAGEMENT (Dark / Light Mode)
+        // ==========================================
+        const htmlEl = document.documentElement;
+        const themeToggleBtn = document.getElementById('theme-toggle');
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                htmlEl.classList.add('dark');
+            } else {
+                htmlEl.classList.remove('dark');
+            }
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            htmlEl.classList.toggle('dark');
+            const isDark = htmlEl.classList.contains('dark');
+            localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+        });
+
+        initTheme();
+
+        // ==========================================
+        // 2. TOAST NOTIFICATION SYSTEM
+        // ==========================================
+        function showToast(title, message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'border-emerald-500/50 bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100',
+                info: 'border-indigo-500/50 bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100',
+                warning: 'border-amber-500/50 bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100'
+            };
+
+            const iconMap = {
+                success: '<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500 shrink-0"></i>',
+                info: '<i data-lucide="info" class="w-5 h-5 text-indigo-500 shrink-0"></i>',
+                warning: '<i data-lucide="alert-circle" class="w-5 h-5 text-amber-500 shrink-0"></i>'
+            };
+
+            toast.className = `pointer-events-auto flex items-start gap-3 p-4 rounded-2xl border shadow-xl backdrop-blur-md transition-all duration-300 translate-y-4 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                ${iconMap[type] || iconMap.info}
+                <div class="flex-1 text-xs sm:text-sm">
+                    <p class="font-bold">${title}</p>
+                    <p class="text-slate-500 dark:text-slate-400 mt-0.5">${message}</p>
+                </div>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons({ root: toast });
+
+            // Trigger entrance animation
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            // Auto remove after 3.8s
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        // ==========================================
+        // 3. USER PROFILE MANAGEMENT
+        // ==========================================
+        const nameForm = document.getElementById('name-form');
+        const nameInput = document.getElementById('student-name-input');
+        const clearNameBtn = document.getElementById('clear-name-btn');
+        const heroNameSpan = document.getElementById('hero-name-span');
+        const navUsernameDisplay = document.getElementById('nav-username-display');
+        const reportStudentName = document.getElementById('report-student-name');
+        const profileSavedBadge = document.getElementById('profile-saved-badge');
+
+        function renderUserProfile() {
+            const savedName = localStorage.getItem(STORAGE_KEYS.USER);
+            if (savedName && savedName.trim() !== '') {
+                const cleanName = savedName.trim();
+                nameInput.value = cleanName;
+                heroNameSpan.textContent = `${cleanName}!`;
+                navUsernameDisplay.textContent = cleanName;
+                reportStudentName.textContent = cleanName;
+                profileSavedBadge.classList.remove('hidden');
+                profileSavedBadge.classList.add('inline-flex');
+            } else {
+                nameInput.value = '';
+                heroNameSpan.textContent = 'Future Scientist!';
+                navUsernameDisplay.textContent = 'Guest Explorer';
+                reportStudentName.textContent = 'Guest Explorer';
+                profileSavedBadge.classList.add('hidden');
+                profileSavedBadge.classList.remove('inline-flex');
+            }
+        }
+
+        nameForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = nameInput.value.trim();
+            if (!val) return;
+            localStorage.setItem(STORAGE_KEYS.USER, val);
+            renderUserProfile();
+            showToast('Profile Saved', `Welcome aboard, ${val}! Your name is synced for Science & Math apps.`, 'success');
+        });
+
+        clearNameBtn.addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEYS.USER);
+            renderUserProfile();
+            showToast('Profile Cleared', 'Reverted to Guest Explorer mode.', 'info');
+        });
+
+        // ==========================================
+        // 4. RESULTS DASHBOARD & SIMULATION
+        // ==========================================
+        function safeParseJSON(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : null;
+            } catch (err) {
+                console.warn(`Error parsing ${key}:`, err);
+                return null;
+            }
+        }
+
+        function renderDashboard() {
+            const sciData = safeParseJSON(STORAGE_KEYS.SCIENCE);
+            const mathData = safeParseJSON(STORAGE_KEYS.MATH);
+
+            let completedModules = 0;
+            let totalAccuracy = 0;
+            let totalScoreEarned = 0;
+
+            // --- Render Science Card & Result Panel ---
+            const sciEmpty = document.getElementById('sci-empty-state');
+            const sciContent = document.getElementById('sci-data-state');
+            const sciStatusPill = document.getElementById('sci-status-pill');
+            const sciCardBadge = document.getElementById('science-card-badge');
+
+            if (sciData && typeof sciData.score === 'number') {
+                completedModules++;
+                const total = sciData.total || 10;
+                const accuracy = sciData.accuracy ?? Math.round((sciData.score / total) * 100);
+                totalAccuracy += accuracy;
+                totalScoreEarned += sciData.score;
+
+                sciEmpty.classList.add('hidden');
+                sciContent.classList.remove('hidden');
+
+                document.getElementById('sci-score-val').textContent = `${sciData.score}/${total}`;
+                document.getElementById('sci-accuracy-val').textContent = `${accuracy}%`;
+                document.getElementById('sci-badge-val').textContent = sciData.badge || 'Lab Explorer';
+                document.getElementById('sci-topic-val').textContent = `Topic: ${sciData.topic || 'General Science'}`;
+                document.getElementById('sci-time-val').textContent = `Synced: ${sciData.timestamp || 'Just now'}`;
+
+                sciStatusPill.textContent = 'Completed';
+                sciStatusPill.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300';
+
+                sciCardBadge.textContent = `Score: ${sciData.score}/${total} (${accuracy}%)`;
+                sciCardBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
+            } else {
+                sciEmpty.classList.remove('hidden');
+                sciContent.classList.add('hidden');
+
+                sciStatusPill.textContent = 'Pending';
+                sciStatusPill.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400';
+
+                sciCardBadge.textContent = 'Not Started';
+                sciCardBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+            }
+
+            // --- Render Math Card & Result Panel ---
+            const mathEmpty = document.getElementById('math-empty-state');
+            const mathContent = document.getElementById('math-data-state');
+            const mathStatusPill = document.getElementById('math-status-pill');
+            const mathCardBadge = document.getElementById('math-card-badge');
+
+            if (mathData && typeof mathData.score === 'number') {
+                completedModules++;
+                const total = mathData.total || 10;
+                const accuracy = mathData.accuracy ?? Math.round((mathData.score / total) * 100);
+                totalAccuracy += accuracy;
+                totalScoreEarned += mathData.score;
+
+                mathEmpty.classList.add('hidden');
+                mathContent.classList.remove('hidden');
+
+                document.getElementById('math-score-val').textContent = `${mathData.score}/${total}`;
+                document.getElementById('math-accuracy-val').textContent = `${accuracy}%`;
+                document.getElementById('math-badge-val').textContent = mathData.badge || 'Math Whiz';
+                document.getElementById('math-topic-val').textContent = `Topic: ${mathData.topic || 'Core Mathematics'}`;
+                document.getElementById('math-time-val').textContent = `Synced: ${mathData.timestamp || 'Just now'}`;
+
+                mathStatusPill.textContent = 'Completed';
+                mathStatusPill.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300';
+
+                mathCardBadge.textContent = `Score: ${mathData.score}/${total} (${accuracy}%)`;
+                mathCardBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800';
+            } else {
+                mathEmpty.classList.remove('hidden');
+                mathContent.classList.add('hidden');
+
+                mathStatusPill.textContent = 'Pending';
+                mathStatusPill.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400';
+
+                mathCardBadge.textContent = 'Not Started';
+                mathCardBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+            }
+
+            // --- Update Combined Mastery Progress ---
+            // Average mastery across the 2 modules (each module accounts for 50% of overall mastery)
+            const combinedPercentage = Math.round(totalAccuracy / 2);
+            document.getElementById('combined-percentage-text').textContent = `${combinedPercentage}%`;
+            document.getElementById('combined-progress-bar').style.width = `${combinedPercentage}%`;
+            document.getElementById('modules-completed-count').textContent = `${completedModules} of 2 Modules Completed`;
+            document.getElementById('total-points-display').textContent = `Total Score Points: ${totalScoreEarned}`;
+
+            const rankBadge = document.getElementById('overall-rank-badge');
+            if (completedModules === 0) {
+                rankBadge.textContent = 'Novice Explorer';
+                rankBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+            } else if (completedModules === 1) {
+                rankBadge.textContent = 'STEM Apprentice';
+                rankBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300';
+            } else if (combinedPercentage >= 85) {
+                rankBadge.textContent = 'Grand STEM Scholar';
+                rankBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300';
+            } else {
+                rankBadge.textContent = 'Certified STEM Graduate';
+                rankBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300';
+            }
+        }
+
+        // Simulate Sample Score Function
+        window.simulateScore = function(subject) {
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const randomScore = Math.floor(Math.random() * 3) + 8; // Generates 8, 9, or 10 out of 10
+            const accuracy = randomScore * 10;
+
+            if (subject === 'science') {
+                const badges = ['Quantum Ace', 'Chem Pioneer', 'Bio Researcher'];
+                const sample = {
+                    score: randomScore,
+                    total: 10,
+                    accuracy: accuracy,
+                    badge: badges[Math.floor(Math.random() * badges.length)],
+                    topic: 'Physics & Molecular Lab',
+                    completed: true,
+                    timestamp: now
+                };
+                localStorage.setItem(STORAGE_KEYS.SCIENCE, JSON.stringify(sample));
+                showToast('Science Result Recorded', `Simulated ${randomScore}/10 (${accuracy}%) saved to science_result.`, 'success');
+            } else if (subject === 'math') {
+                const badges = ['Euler Prodigy', 'Calculus Master', 'Geometry Guru'];
+                const sample = {
+                    score: randomScore,
+                    total: 10,
+                    accuracy: accuracy,
+                    badge: badges[Math.floor(Math.random() * badges.length)],
+                    topic: 'Algebra & Differential Equations',
+                    completed: true,
+                    timestamp: now
+                };
+                localStorage.setItem(STORAGE_KEYS.MATH, JSON.stringify(sample));
+                showToast('Math Result Recorded', `Simulated ${randomScore}/10 (${accuracy}%) saved to math_result.`, 'success');
+            }
+
+            renderDashboard();
+        };
+
+        // Reset Progress Button
+        document.getElementById('reset-progress-btn').addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEYS.SCIENCE);
+            localStorage.removeItem(STORAGE_KEYS.MATH);
+            renderDashboard();
+            showToast('Progress Reset', 'Cleared all Science and Math assessment scores.', 'warning');
+        });
+
+        // Manual Sync Button
+        document.getElementById('refresh-results-btn').addEventListener('click', () => {
+            renderUserProfile();
+            renderDashboard();
+            showToast('Dashboard Synced', 'Refreshed latest telemetry from localStorage.', 'info');
+        });
+
+        // Automatically sync if another tab/window updates localStorage
+        window.addEventListener('storage', () => {
+            renderUserProfile();
+            renderDashboard();
+        });
+
+        // ==========================================
+        // 5. GRACEFUL NAVIGATION HANDLER FOR SEPARATE FILES
+        // ==========================================
+        const modal = document.getElementById('missing-file-modal');
+        const modalFilename = document.getElementById('modal-filename');
+        const modalFilenameBold = document.getElementById('modal-filename-bold');
+        const modalSimulateBtn = document.getElementById('modal-simulate-btn');
+        let pendingSimulatedApp = 'science';
+
+        function openMissingFileModal(filename, appType) {
+            modalFilename.textContent = filename;
+            modalFilenameBold.textContent = filename;
+            pendingSimulatedApp = appType;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        window.closeModal = function() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        modalSimulateBtn.addEventListener('click', () => {
+            simulateScore(pendingSimulatedApp);
+            closeModal();
+        });
+
+        // Intercept clicks on Launch buttons to verify if the target HTML file exists
+        document.querySelectorAll('.launch-app-btn').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const targetFile = btn.getAttribute('data-target');
+                const appType = btn.getAttribute('data-app');
+
+                // Ensure user has at least a default name saved before launching
+                if (!localStorage.getItem(STORAGE_KEYS.USER)) {
+                    const currentInput = nameInput.value.trim();
+                    if (currentInput) {
+                        localStorage.setItem(STORAGE_KEYS.USER, currentInput);
+                        renderUserProfile();
+                    }
+                }
+
+                // If running via file:// protocol, fetch HEAD may fail due to browser CORS; allow normal navigation
+                if (window.location.protocol === 'file:') {
+                    return;
+                }
+
+                // On http/https servers (or preview iframes), check if file exists before navigating
+                e.preventDefault();
+                try {
+                    const response = await fetch(targetFile, { method: 'HEAD' });
+                    if (response.ok) {
+                        window.location.href = targetFile;
+                    } else {
+                        openMissingFileModal(targetFile, appType);
+                    }
+                } catch (err) {
+                    openMissingFileModal(targetFile, appType);
+                }
+            });
+        });
+
+        // ==========================================
+        // 6. DEVELOPER DOCS ACCORDION & COPY SNIPPET
+        // ==========================================
+        const toggleDevDocsBtn = document.getElementById('toggle-dev-docs');
+        const devDocsContent = document.getElementById('dev-docs-content');
+        const devDocsChevron = document.getElementById('dev-docs-chevron');
+
+        toggleDevDocsBtn.addEventListener('click', () => {
+            devDocsContent.classList.toggle('hidden');
+            devDocsChevron.classList.toggle('rotate-180');
+        });
+
+        document.getElementById('copy-snippet-btn').addEventListener('click', () => {
+            const codeText = document.getElementById('integration-code-snippet').innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = codeText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                document.getElementById('copy-btn-text').textContent = 'Copied!';
+                showToast('Snippet Copied', 'LocalStorage integration code copied to clipboard.', 'success');
+                setTimeout(() => {
+                    document.getElementById('copy-btn-text').textContent = 'Copy Code';
+                }, 2000);
+            } catch (err) {
+                showToast('Copy Failed', 'Please select and copy the code manually.', 'warning');
+            }
+            document.body.removeChild(textarea);
+        });
+
+        // ==========================================
+        // 7. AMBIENT FLOATING STEM SYMBOLS CANVAS
+        // ==========================================
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        const symbols = ['π', '∑', '∫', '√', 'Δ', 'Ω', 'λ', '∞', 'H₂O', 'E=mc²', '⚛', 'θ', '≈', '≠'];
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class SymbolParticle {
+            constructor() {
+                this.reset(true);
+            }
+            reset(initial = false) {
+                this.x = Math.random() * canvas.width;
+                this.y = initial ? Math.random() * canvas.height : canvas.height + 30;
+                this.symbol = symbols[Math.floor(Math.random() * symbols.length)];
+                this.size = Math.floor(Math.random() * 14) + 14;
+                this.speedY = -(Math.random() * 0.45 + 0.15);
+                this.speedX = (Math.random() - 0.5) * 0.3;
+                this.opacity = Math.random() * 0.14 + 0.05;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.008;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.rotation += this.rotationSpeed;
+                if (this.y < -40) {
+                    this.reset(false);
+                }
+            }
+            draw() {
+                const isDark = htmlEl.classList.contains('dark');
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.font = `600 ${this.size}px "JetBrains Mono", monospace`;
+                ctx.fillStyle = isDark 
+                    ? `rgba(129, 140, 248, ${this.opacity})` 
+                    : `rgba(79, 70, 229, ${this.opacity})`;
+                ctx.textAlign = 'center';
+                ctx.fillText(this.symbol, 0, 0);
+                ctx.restore();
+            }
+        }
+
+        function initParticles() {
+            resizeCanvas();
+            const count = Math.min(Math.floor(window.innerWidth / 45), 32);
+            particles = Array.from({ length: count }, () => new SymbolParticle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+        });
+
+        // Boot Application on Load
+        window.onload = function() {
+            renderUserProfile();
+            renderDashboard();
+            initParticles();
+            animateParticles();
+        };
+    </script>
+</body>
+</html>
