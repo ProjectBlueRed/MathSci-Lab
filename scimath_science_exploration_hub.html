@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Science Exploration Hub | SciMath Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.80);
+            --glass-border: rgba(255, 255, 255, 0.55);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        html.dark {
+            --glass-bg: rgba(15, 23, 42, 0.80);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.38);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.7);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
+
+    <!-- Ambient Scientific Canvas Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-40 glass-card border-b border-slate-200/60 dark:border-slate-800/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Left: Back to Portal & Breadcrumb -->
+            <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                <a href="index.html" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80 text-xs sm:text-sm font-semibold transition-all shrink-0">
+                    <i data-lucide="arrow-left" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                    <span>Back to SciMath Portal</span>
+                </a>
+
+                <!-- Breadcrumb -->
+                <nav aria-label="Breadcrumb" class="hidden md:flex items-center gap-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">
+                    <a href="index.html" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">SciMath Portal</a>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                    <span class="font-semibold text-slate-800 dark:text-slate-100 truncate">Science Exploration Hub</span>
+                </nav>
+            </div>
+
+            <!-- Right: Student Profile Pill + Theme Toggle -->
+            <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                <button type="button" id="edit-profile-btn" title="Click to set or edit student name" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/90 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium transition-all">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="nav-username-display" class="text-slate-700 dark:text-slate-200 max-w-[120px] sm:max-w-[180px] truncate">Guest Explorer</span>
+                    <i data-lucide="pencil" class="w-3.5 h-3.5 text-slate-400"></i>
+                </button>
+
+                <button id="theme-toggle" aria-label="Toggle Dark Mode" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <i data-lucide="moon" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                    <i data-lucide="sun" class="w-5 h-5 block dark:hidden text-indigo-600"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10">
+
+        <!-- 1. Hero & Overall Science Progress Banner -->
+        <section class="glass-card rounded-3xl p-6 sm:p-9 relative overflow-hidden">
+            <!-- Ambient Blobs -->
+            <div class="absolute -top-24 -right-24 w-72 h-72 bg-emerald-500/10 dark:bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-cyan-500/10 dark:bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- Greeting & Intro -->
+                <div class="lg:col-span-7 space-y-3.5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200/80 dark:border-emerald-800/80 text-emerald-700 dark:text-emerald-300 text-xs font-semibold uppercase tracking-wider">
+                        <i data-lucide="microscope" class="w-3.5 h-3.5"></i>
+                        SciMath Portal / Science Exploration Hub
+                    </div>
+
+                    <h1 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                        Welcome to the Science Hub, <span id="hero-student-name" class="bg-clip-text text-transparent bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500 dark:from-emerald-400 dark:via-teal-300 dark:to-cyan-400">Future Scientist!</span>
+                    </h1>
+
+                    <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+                        Choose from six specialized scientific disciplines below. Every assessment score and earned <strong class="font-semibold text-amber-600 dark:text-amber-400">Master Badge</strong> automatically rolls up into your main SciMath Portal telemetry.
+                    </p>
+                </div>
+
+                <!-- Overall Science Mastery Summary Card -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white/90 dark:bg-slate-900/90 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <div class="p-2 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400">
+                                    <i data-lucide="award" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-sm font-bold text-slate-900 dark:text-white">Overall Science Mastery</h2>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">6-Discipline Aggregate Rollup</p>
+                                </div>
+                            </div>
+                            <span id="overall-science-pct" class="text-2xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400">0%</span>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="w-full h-3.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
+                            <div id="overall-science-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-cyan-500 to-indigo-500 transition-all duration-700 ease-out" style="width: 0%"></div>
+                        </div>
+
+                        <!-- Stats Footer -->
+                        <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+                            <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60">
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Completed</div>
+                                <div id="stat-branches-completed" class="font-mono text-sm font-bold text-slate-900 dark:text-white mt-0.5">0 / 6</div>
+                            </div>
+                            <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60">
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Total Points</div>
+                                <div id="stat-total-points" class="font-mono text-sm font-bold text-cyan-600 dark:text-cyan-400 mt-0.5">0 / 60</div>
+                            </div>
+                            <div class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60">
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">Master Badges</div>
+                                <div id="stat-master-badges" class="font-mono text-sm font-bold text-amber-600 dark:text-amber-400 mt-0.5">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Interactive 6-Branch Science Grid -->
+        <section class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
+                        <i data-lucide="layers" class="w-6 h-6 text-emerald-600 dark:text-emerald-400"></i>
+                        Six Branches of Science
+                    </h2>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm mt-1">
+                        Launch a lab module directly or simulate completion scores to preview portal synchronization.
+                    </p>
+                </div>
+
+                <!-- Quick Controls -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" id="sync-all-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all flex items-center gap-1.5 border border-slate-200/70 dark:border-slate-700">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        Sync Telemetry
+                    </button>
+                    <button type="button" id="reset-all-science-btn" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-800/60 text-xs font-semibold transition-all flex items-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        Reset All Science
+                    </button>
+                </div>
+            </div>
+
+            <!-- 6-Card Responsive Grid (1 col mobile, 2 cols tablet, 3 cols desktop) -->
+            <div id="science-branches-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated dynamically via JS from BRANCHES config -->
+            </div>
+        </section>
+
+        <!-- 3. Collapsible Developer Integration Guide -->
+        <section class="glass-card rounded-3xl p-6 sm:p-7">
+            <button type="button" id="toggle-dev-docs" class="w-full flex items-center justify-between text-left p-3.5 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 dark:bg-slate-800/70 dark:hover:bg-slate-800 transition-colors">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="code-2" class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+                    <span class="font-semibold text-xs sm:text-sm text-slate-800 dark:text-slate-200">
+                        Developer Integration Guide: Connecting All 6 Science HTML Modules via <code class="font-mono text-emerald-600 dark:text-emerald-400">localStorage</code>
+                    </span>
+                </div>
+                <i data-lucide="chevron-down" id="dev-docs-chevron" class="w-5 h-5 text-slate-500 transition-transform duration-200 shrink-0"></i>
+            </button>
+
+            <div id="dev-docs-content" class="hidden mt-5 space-y-5">
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Place each subject HTML file in the same directory as <code class="font-mono text-emerald-600 dark:text-emerald-400">index.html</code> and <code class="font-mono text-emerald-600 dark:text-emerald-400">science-hub.html</code>. When a student finishes a 10-point assessment, write their JSON result to the corresponding <code class="font-mono">localStorage</code> key below. This hub automatically rolls up all 6 branches into <code class="font-mono text-cyan-600 dark:text-cyan-400">science_result</code> for <code class="font-mono">index.html</code>.
+                </p>
+
+                <!-- Key Mapping Pills -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs font-mono">
+                    <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex justify-between">
+                        <span class="text-slate-500">biology.html</span>
+                        <span class="text-emerald-600 dark:text-emerald-400 font-semibold">biology_result</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex justify-between">
+                        <span class="text-slate-500">chemistry.html</span>
+                        <span class="text-cyan-600 dark:text-cyan-400 font-semibold">chemistry_result / science_result</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex justify-between">
+                        <span class="text-slate-500">physics.html</span>
+                        <span class="text-indigo-600 dark:text-indigo-400 font-semibold">physics_result</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex justify-between">
+                        <span class="text-slate-500">earth-science.html</span>
+                        <span class="text-amber-600 dark:text-amber-400 font-semibold">earth_science_result</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex justify-between">
+                        <span class="text-slate-500">physical-science.html</span>
+                        <span class="text-rose-600 dark:text-rose-400 font-semibold">physical_science_result</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex justify-between">
+                        <span class="text-slate-500">environmental-science.html</span>
+                        <span class="text-teal-600 dark:text-teal-400 font-semibold">environmental_science_result</span>
+                    </div>
+                </div>
+
+                <!-- Copyable Snippet -->
+                <div class="relative rounded-2xl bg-slate-950 border border-slate-800 p-4 sm:p-5">
+                    <button type="button" id="copy-snippet-btn" class="absolute top-3.5 right-3.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1.5 border border-slate-700 transition-colors">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span id="copy-btn-text">Copy Code</span>
+                    </button>
+<pre id="integration-code-snippet" class="font-mono text-xs overflow-x-auto text-emerald-300 leading-relaxed pr-20">// 1. Read the shared student name in any Science module:
+const studentName = localStorage.getItem('scimath_user') || 'Guest Explorer';
+
+// 2. Save a 10-point module result (replace 'biology_result' with the branch key):
+function saveBranchScore(storageKey, score, topicName, masterBadgeName) {
+    const isMaster = score === 10;
+    const payload = {
+        score: score,
+        total: 10,
+        accuracy: Math.round((score / 10) * 100),
+        badge: isMaster ? masterBadgeName : (score >= 7 ? 'Lab Specialist' : 'Science Explorer'),
+        topic: topicName,
+        completed: true,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+    localStorage.setItem(storageKey, JSON.stringify(payload));
+}
+
+// Example usage in biology.html:
+saveBranchScore('biology_result', 10, 'Cell Structure & Genetics', 'Genetics Master');</pre>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Student Name Edit Modal -->
+    <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i data-lucide="user-check" class="w-5 h-5 text-emerald-500"></i>
+                    Student Explorer Profile
+                </h3>
+                <button type="button" onclick="closeProfileModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                Update your student name below. It syncs across <code class="font-mono text-xs text-emerald-600 dark:text-emerald-400">index.html</code>, this Science Hub, and all 6 lab modules.
+            </p>
+            <form id="profile-modal-form" class="space-y-4">
+                <input type="text" id="profile-modal-input" maxlength="32" required placeholder="Enter your full name or nickname..." class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                <div class="flex gap-2.5">
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition-colors">
+                        Save &amp; Sync Name
+                    </button>
+                    <button type="button" onclick="closeProfileModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Graceful Missing Module File Modal -->
+    <div id="missing-file-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-5">
+            <div class="flex items-start justify-between">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                    <i data-lucide="file-code-2" class="w-6 h-6"></i>
+                </div>
+                <button type="button" onclick="closeMissingModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-2">
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white">
+                    Module <code id="modal-filename" class="text-emerald-600 dark:text-emerald-400 font-mono">biology.html</code> Not Created Yet
+                </h3>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    The file <strong id="modal-filename-bold">biology.html</strong> wasn't found in this directory yet. Once you add it alongside <code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">science-hub.html</code>, clicking Launch will open it directly!
+                </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 text-xs text-slate-600 dark:text-slate-300">
+                Want to preview how this branch updates your Science Hub and main portal right now? Click <strong>Simulate 10/10 Master Score</strong> below.
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <button type="button" id="modal-simulate-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition-colors flex items-center justify-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    Simulate Sample Score
+                </button>
+                <button type="button" onclick="closeMissingModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium text-sm transition-colors">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200/70 dark:border-slate-800/70 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p>SciMath Portal &bull; Science Exploration Hub (6 Disciplines)</p>
+            <p>Automatic Rollup Sync Enabled</p>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // ==========================================
+        // 1. CONFIGURATION FOR ALL 6 SCIENCE BRANCHES
+        // ==========================================
+        const SHARED_KEYS = {
+            USER: 'scimath_user',
+            THEME: 'scimath_theme',
+            PORTAL_SCIENCE_ROLLUP: 'science_result',
+            CHEMISTRY_DIRECT: 'chemistry_result'
+        };
+
+        const SCIENCE_BRANCHES = [
+            {
+                id: 'biology',
+                title: 'Biology',
+                file: 'biology.html',
+                storageKey: 'biology_result',
+                icon: 'dna',
+                topicPreview: 'Cell Structure & Genetics',
+                masterBadge: 'Genetics Master',
+                description: 'Explore eukaryotic organelles, DNA replication, cellular respiration, and Mendelian inheritance.',
+                accent: {
+                    iconBg: 'from-emerald-500 to-green-600 shadow-emerald-500/25',
+                    hoverBorder: 'hover:border-emerald-500/45 dark:hover:border-emerald-400/45',
+                    titleHover: 'group-hover:text-emerald-600 dark:group-hover:text-emerald-400',
+                    pillBg: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200/70 dark:border-emerald-800/70',
+                    barFill: 'from-emerald-500 to-green-500',
+                    btnGrad: 'from-emerald-600 to-green-600 hover:from-emerald-500 hover:to-green-500 shadow-emerald-500/25',
+                    simBtn: 'bg-emerald-50/90 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-800/60',
+                    blob: 'bg-emerald-500/10'
+                }
+            },
+            {
+                id: 'chemistry',
+                title: 'Chemistry',
+                file: 'chemistry.html',
+                storageKey: 'chemistry_result',
+                legacyKey: 'science_result', // Syncs seamlessly with existing chemistry.html / science.html Parts of an Atom app!
+                icon: 'atom',
+                topicPreview: 'Parts of an Atom & Periodic Table',
+                masterBadge: 'Atomic Master',
+                description: 'Construct neutral atoms, isotopes, and ions using protons, neutrons, electrons, and live Bohr models.',
+                accent: {
+                    iconBg: 'from-cyan-500 to-blue-600 shadow-cyan-500/25',
+                    hoverBorder: 'hover:border-cyan-500/45 dark:hover:border-cyan-400/45',
+                    titleHover: 'group-hover:text-cyan-600 dark:group-hover:text-cyan-400',
+                    pillBg: 'bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border-cyan-200/70 dark:border-cyan-800/70',
+                    barFill: 'from-cyan-500 to-blue-500',
+                    btnGrad: 'from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 shadow-cyan-500/25',
+                    simBtn: 'bg-cyan-50/90 hover:bg-cyan-100 dark:bg-cyan-950/40 dark:hover:bg-cyan-900/60 text-cyan-700 dark:text-cyan-300 border-cyan-200/60 dark:border-cyan-800/60',
+                    blob: 'bg-cyan-500/10'
+                }
+            },
+            {
+                id: 'physics',
+                title: 'Physics',
+                file: 'physics.html',
+                storageKey: 'physics_result',
+                icon: 'zap',
+                topicPreview: 'Forces, Motion & Energy',
+                masterBadge: 'Quantum Physicist',
+                description: 'Analyze Newton’s laws of motion, kinetic & potential energy conservation, momentum, and wave mechanics.',
+                accent: {
+                    iconBg: 'from-indigo-500 to-violet-600 shadow-indigo-500/25',
+                    hoverBorder: 'hover:border-indigo-500/45 dark:hover:border-indigo-400/45',
+                    titleHover: 'group-hover:text-indigo-600 dark:group-hover:text-indigo-400',
+                    pillBg: 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-800/70',
+                    barFill: 'from-indigo-500 to-violet-500',
+                    btnGrad: 'from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-indigo-500/25',
+                    simBtn: 'bg-indigo-50/90 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border-indigo-200/60 dark:border-indigo-800/60',
+                    blob: 'bg-indigo-500/10'
+                }
+            },
+            {
+                id: 'earth-science',
+                title: 'Earth Science',
+                file: 'earth-science.html',
+                storageKey: 'earth_science_result',
+                icon: 'globe-2',
+                topicPreview: 'Plate Tectonics & Weather Systems',
+                masterBadge: 'Geoscience Master',
+                description: 'Investigate lithospheric plate boundaries, rock cycles, atmospheric pressure, and planetary climate dynamics.',
+                accent: {
+                    iconBg: 'from-amber-500 to-orange-600 shadow-amber-500/25',
+                    hoverBorder: 'hover:border-amber-500/45 dark:hover:border-amber-400/45',
+                    titleHover: 'group-hover:text-amber-600 dark:group-hover:text-amber-400',
+                    pillBg: 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200/70 dark:border-amber-800/70',
+                    barFill: 'from-amber-500 to-orange-500',
+                    btnGrad: 'from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 shadow-amber-500/25',
+                    simBtn: 'bg-amber-50/90 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border-amber-200/60 dark:border-amber-800/60',
+                    blob: 'bg-amber-500/10'
+                }
+            },
+            {
+                id: 'physical-science',
+                title: 'Physical Science',
+                file: 'physical-science.html',
+                storageKey: 'physical_science_result',
+                icon: 'magnet',
+                topicPreview: 'Matter, Waves & Electromagnetism',
+                masterBadge: 'Matter & Energy Ace',
+                description: 'Bridge core chemistry and physics concepts through states of matter, thermal transfer, circuits, and optics.',
+                accent: {
+                    iconBg: 'from-rose-500 to-pink-600 shadow-rose-500/25',
+                    hoverBorder: 'hover:border-rose-500/45 dark:hover:border-rose-400/45',
+                    titleHover: 'group-hover:text-rose-600 dark:group-hover:text-rose-400',
+                    pillBg: 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200/70 dark:border-rose-800/70',
+                    barFill: 'from-rose-500 to-pink-500',
+                    btnGrad: 'from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 shadow-rose-500/25',
+                    simBtn: 'bg-rose-50/90 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border-rose-200/60 dark:border-rose-800/60',
+                    blob: 'bg-rose-500/10'
+                }
+            },
+            {
+                id: 'environmental-science',
+                title: 'Environmental Science',
+                file: 'environmental-science.html',
+                storageKey: 'environmental_science_result',
+                icon: 'sprout',
+                topicPreview: 'Ecosystems & Sustainability',
+                masterBadge: 'Eco Guardian Master',
+                description: 'Examine biogeochemical cycles, biodiversity conservation, renewable energy systems, and ecological footprints.',
+                accent: {
+                    iconBg: 'from-teal-500 to-lime-600 shadow-teal-500/25',
+                    hoverBorder: 'hover:border-teal-500/45 dark:hover:border-teal-400/45',
+                    titleHover: 'group-hover:text-teal-600 dark:group-hover:text-teal-400',
+                    pillBg: 'bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border-teal-200/70 dark:border-teal-800/70',
+                    barFill: 'from-teal-500 to-lime-500',
+                    btnGrad: 'from-teal-600 to-lime-600 hover:from-teal-500 hover:to-lime-500 shadow-teal-500/25',
+                    simBtn: 'bg-teal-50/90 hover:bg-teal-100 dark:bg-teal-950/40 dark:hover:bg-teal-900/60 text-teal-700 dark:text-teal-300 border-teal-200/60 dark:border-teal-800/60',
+                    blob: 'bg-teal-500/10'
+                }
+            }
+        ];
+
+        // ==========================================
+        // 2. THEME MANAGEMENT
+        // ==========================================
+        const htmlEl = document.documentElement;
+        const themeToggleBtn = document.getElementById('theme-toggle');
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem(SHARED_KEYS.THEME);
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                htmlEl.classList.add('dark');
+            } else {
+                htmlEl.classList.remove('dark');
+            }
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            htmlEl.classList.toggle('dark');
+            const isDark = htmlEl.classList.contains('dark');
+            localStorage.setItem(SHARED_KEYS.THEME, isDark ? 'dark' : 'light');
+        });
+
+        initTheme();
+
+        // ==========================================
+        // 3. TOAST NOTIFICATIONS
+        // ==========================================
+        function showToast(title, message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const borderColors = {
+                success: 'border-emerald-500/50',
+                info: 'border-cyan-500/50',
+                warning: 'border-amber-500/50'
+            };
+            const icons = {
+                success: '<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500 shrink-0"></i>',
+                info: '<i data-lucide="info" class="w-5 h-5 text-cyan-500 shrink-0"></i>',
+                warning: '<i data-lucide="alert-circle" class="w-5 h-5 text-amber-500 shrink-0"></i>'
+            };
+
+            toast.className = `pointer-events-auto flex items-start gap-3 p-4 rounded-2xl border bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 shadow-xl backdrop-blur-md transition-all duration-300 translate-y-4 opacity-0 ${borderColors[type] || borderColors.info}`;
+            toast.innerHTML = `
+                ${icons[type] || icons.info}
+                <div class="flex-1 text-xs sm:text-sm">
+                    <p class="font-bold">${title}</p>
+                    <p class="text-slate-500 dark:text-slate-400 mt-0.5">${message}</p>
+                </div>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons({ root: toast });
+            requestAnimationFrame(() => toast.classList.remove('translate-y-4', 'opacity-0'));
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3600);
+        }
+
+        // ==========================================
+        // 4. STUDENT PROFILE MANAGEMENT
+        // ==========================================
+        function renderUserProfile() {
+            const savedName = localStorage.getItem(SHARED_KEYS.USER);
+            const navDisplay = document.getElementById('nav-username-display');
+            const heroDisplay = document.getElementById('hero-student-name');
+
+            if (savedName && savedName.trim() !== '') {
+                const clean = savedName.trim();
+                navDisplay.textContent = clean;
+                heroDisplay.textContent = `${clean}!`;
+            } else {
+                navDisplay.textContent = 'Guest Explorer';
+                heroDisplay.textContent = 'Future Scientist!';
+            }
+        }
+
+        const profileModal = document.getElementById('profile-modal');
+        const profileModalInput = document.getElementById('profile-modal-input');
+
+        document.getElementById('edit-profile-btn').addEventListener('click', () => {
+            profileModalInput.value = localStorage.getItem(SHARED_KEYS.USER) || '';
+            profileModal.classList.remove('hidden');
+            profileModal.classList.add('flex');
+            profileModalInput.focus();
+        });
+
+        window.closeProfileModal = function() {
+            profileModal.classList.add('hidden');
+            profileModal.classList.remove('flex');
+        };
+
+        document.getElementById('profile-modal-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = profileModalInput.value.trim();
+            if (val) {
+                localStorage.setItem(SHARED_KEYS.USER, val);
+                renderUserProfile();
+                showToast('Profile Synced', `Student name updated to "${val}" across SciMath Portal.`, 'success');
+            }
+            closeProfileModal();
+        });
+
+        // ==========================================
+        // 5. STORAGE HELPERS & AUTOMATIC ROLLUP TO index.html
+        // ==========================================
+        function safeParseJSON(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : null;
+            } catch (err) {
+                console.warn(`Failed to parse ${key}:`, err);
+                return null;
+            }
+        }
+
+        /**
+         * Reads the result for a specific science branch.
+         * For Chemistry, it gracefully checks `chemistry_result` AND `science_result`
+         * so existing scores from `chemistry.html` (or `science.html`) appear immediately!
+         */
+        function getBranchResult(branch) {
+            const primary = safeParseJSON(branch.storageKey);
+            if (primary && typeof primary.score === 'number') {
+                return primary;
+            }
+
+            if (branch.id === 'chemistry') {
+                const legacy = safeParseJSON(SHARED_KEYS.PORTAL_SCIENCE_ROLLUP);
+                // Only treat science_result as Chemistry's direct score if it isn't already an aggregate rollup
+                if (legacy && typeof legacy.score === 'number' && !legacy.isHubRollup) {
+                    // Mirror into chemistry_result so future rollups don't overwrite Chemistry's standalone record
+                    localStorage.setItem(SHARED_KEYS.CHEMISTRY_DIRECT, JSON.stringify(legacy));
+                    return legacy;
+                }
+            }
+            return null;
+        }
+
+        /**
+         * Computes the aggregate Science score across all 6 disciplines and syncs
+         * a summary object to `science_result` so `index.html` reflects overall Science progress.
+         */
+        function syncAggregateRollupToPortal() {
+            let completedBranches = 0;
+            let totalEarnedPoints = 0;
+            let totalMaxPoints = 0;
+            let masterBadgeCount = 0;
+            const completedTitles = [];
+
+            SCIENCE_BRANCHES.forEach(branch => {
+                const data = getBranchResult(branch);
+                if (data && typeof data.score === 'number') {
+                    completedBranches++;
+                    const maxPts = data.total || 10;
+                    totalEarnedPoints += data.score;
+                    totalMaxPoints += maxPts;
+                    completedTitles.push(branch.title);
+                    if (data.score >= maxPts) {
+                        masterBadgeCount++;
+                    }
+                }
+            });
+
+            // Update Hero Overall Science Mastery Banner
+            const overallAccuracy = Math.round((totalEarnedPoints / 60) * 100);
+            document.getElementById('overall-science-pct').textContent = `${overallAccuracy}%`;
+            document.getElementById('overall-science-bar').style.width = `${overallAccuracy}%`;
+            document.getElementById('stat-branches-completed').textContent = `${completedBranches} / 6`;
+            document.getElementById('stat-total-points').textContent = `${totalEarnedPoints} / 60`;
+            document.getElementById('stat-master-badges').textContent = `${masterBadgeCount}`;
+
+            // Write aggregate rollup to `science_result` for index.html if at least 1 branch has a score
+            if (completedBranches > 0) {
+                const avgAccuracy = Math.round((totalEarnedPoints / totalMaxPoints) * 100);
+                const rollupBadge = masterBadgeCount === 6
+                    ? 'Grand Science Master'
+                    : (masterBadgeCount > 0 ? `${masterBadgeCount} Master Badge${masterBadgeCount > 1 ? 's' : ''}` : `${completedBranches}/6 Labs Done`);
+
+                const rollupPayload = {
+                    score: totalEarnedPoints,
+                    total: 60,
+                    accuracy: overallAccuracy,
+                    averageCompletedAccuracy: avgAccuracy,
+                    badge: rollupBadge,
+                    topic: `${completedBranches}/6 Branches (${completedTitles.slice(0, 2).join(', ')}${completedTitles.length > 2 ? '...' : ''})`,
+                    completed: completedBranches === 6,
+                    isHubRollup: true,
+                    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                };
+                localStorage.setItem(SHARED_KEYS.PORTAL_SCIENCE_ROLLUP, JSON.stringify(rollupPayload));
+            }
+        }
+
+        // ==========================================
+        // 6. RENDER 6-BRANCH INTERACTIVE CARDS
+        // ==========================================
+        function renderScienceCards() {
+            // Ensure Chemistry legacy key migration runs before rendering
+            SCIENCE_BRANCHES.forEach(b => getBranchResult(b));
+
+            const grid = document.getElementById('science-branches-grid');
+            grid.innerHTML = '';
+
+            SCIENCE_BRANCHES.forEach(branch => {
+                const result = getBranchResult(branch);
+                const hasScore = result && typeof result.score === 'number';
+                const total = hasScore ? (result.total || 10) : 10;
+                const score = hasScore ? result.score : 0;
+                const pct = hasScore ? Math.min(100, Math.round((score / total) * 100)) : 0;
+                const isMaster = hasScore && score >= total;
+
+                // Status Badge Styling
+                let statusBadgeHtml = '';
+                if (isMaster) {
+                    statusBadgeHtml = `
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/90 dark:text-amber-300 border border-amber-300/80 dark:border-amber-600/60 shadow-sm">
+                            <i data-lucide="crown" class="w-3.5 h-3.5 text-amber-500"></i>
+                            Master Badge Earned
+                        </span>
+                    `;
+                } else if (hasScore) {
+                    statusBadgeHtml = `
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                            In Progress (${pct}%)
+                        </span>
+                    `;
+                } else {
+                    statusBadgeHtml = `
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                            Not Started
+                        </span>
+                    `;
+                }
+
+                const card = document.createElement('article');
+                card.className = `group glass-card rounded-3xl p-6 border-2 border-transparent ${branch.accent.hoverBorder} transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between relative overflow-hidden`;
+
+                card.innerHTML = `
+                    <div class="absolute top-0 right-0 w-36 h-36 ${branch.accent.blob} rounded-bl-full -mr-6 -mt-6 transition-transform group-hover:scale-110 pointer-events-none"></div>
+
+                    <div class="space-y-4 relative z-10">
+                        <!-- Top Row: Icon + Status Badge -->
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="w-13 h-13 p-3.5 rounded-2xl bg-gradient-to-br ${branch.accent.iconBg} text-white flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+                                <i data-lucide="${branch.icon}" class="w-6 h-6"></i>
+                            </div>
+                            ${statusBadgeHtml}
+                        </div>
+
+                        <!-- Title & Description -->
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-xl font-bold text-slate-900 dark:text-white ${branch.accent.titleHover} transition-colors">
+                                    ${branch.title}
+                                </h3>
+                                <code class="text-[11px] font-mono text-slate-400 dark:text-slate-500">${branch.file}</code>
+                            </div>
+                            <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed mt-1.5">
+                                ${branch.description}
+                            </p>
+                        </div>
+
+                        <!-- Topic Preview Pill -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg border ${branch.accent.pillBg}">
+                                <i data-lucide="bookmark" class="w-3 h-3"></i>
+                                ${hasScore && result.topic ? result.topic : branch.topicPreview}
+                            </span>
+                        </div>
+
+                        <!-- Live Score & Progress Readout -->
+                        <div class="p-3.5 rounded-2xl bg-slate-50/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-semibold text-slate-500 dark:text-slate-400">
+                                    ${hasScore ? `Badge: <strong class="text-slate-800 dark:text-slate-200">${result.badge || branch.masterBadge}</strong>` : 'Assessment Score'}
+                                </span>
+                                <span class="font-mono font-bold text-slate-900 dark:text-white">
+                                    ${hasScore ? `Score: ${score} / ${total}` : '-- / 10'}
+                                </span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full bg-gradient-to-r ${branch.accent.barFill} transition-all duration-500" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Footer Actions -->
+                    <div class="space-y-2.5 pt-5 mt-5 border-t border-slate-200/70 dark:border-slate-800 relative z-10">
+                        <a href="${branch.file}" data-branch-id="${branch.id}" data-target-file="${branch.file}" class="launch-branch-btn w-full py-3 px-4 rounded-xl bg-gradient-to-r ${branch.accent.btnGrad} text-white font-semibold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                            <span>Launch Module</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="simulateBranchScore('${branch.id}')" class="flex-1 py-2 px-3 rounded-xl ${branch.accent.simBtn} font-medium text-xs transition-colors flex items-center justify-center gap-1.5 border">
+                                <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+                                Simulate Score
+                            </button>
+                            ${hasScore ? `
+                                <button type="button" onclick="resetBranchScore('${branch.id}')" title="Reset ${branch.title} Score" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-rose-100 dark:bg-slate-800 dark:hover:bg-rose-950/70 text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 text-xs font-medium transition-colors border border-slate-200/70 dark:border-slate-700">
+                                    Reset
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+
+            lucide.createIcons({ root: grid });
+            attachLaunchListeners();
+            syncAggregateRollupToPortal();
+        }
+
+        // ==========================================
+        // 7. SIMULATE & RESET HANDLERS
+        // ==========================================
+        window.simulateBranchScore = function(branchId) {
+            const branch = SCIENCE_BRANCHES.find(b => b.id === branchId);
+            if (!branch) return;
+
+            // Alternate between 10/10 Master Badge and 8-9/10 scores so users can test both states
+            const existing = getBranchResult(branch);
+            const nextScore = (!existing || existing.score < 10) ? 10 : (Math.floor(Math.random() * 2) + 8);
+            const isMaster = nextScore === 10;
+
+            const payload = {
+                score: nextScore,
+                total: 10,
+                accuracy: nextScore * 10,
+                badge: isMaster ? branch.masterBadge : 'Lab Specialist',
+                topic: branch.topicPreview,
+                completed: true,
+                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+
+            localStorage.setItem(branch.storageKey, JSON.stringify(payload));
+            renderScienceCards();
+
+            showToast(
+                `${branch.title} Score Synced`,
+                isMaster
+                    ? `Perfect 10/10! Unlocked "${branch.masterBadge}" & rolled up to SciMath Portal.`
+                    : `Recorded ${nextScore}/10 (${nextScore * 10}%) for ${branch.title}.`,
+                'success'
+            );
+        };
+
+        window.resetBranchScore = function(branchId) {
+            const branch = SCIENCE_BRANCHES.find(b => b.id === branchId);
+            if (!branch) return;
+
+            localStorage.removeItem(branch.storageKey);
+            if (branch.id === 'chemistry') {
+                // If resetting Chemistry, clear non-rollup science_result too if present
+                const legacy = safeParseJSON(SHARED_KEYS.PORTAL_SCIENCE_ROLLUP);
+                if (legacy && !legacy.isHubRollup) {
+                    localStorage.removeItem(SHARED_KEYS.PORTAL_SCIENCE_ROLLUP);
+                }
+            }
+
+            // If no branches remain completed, clear the rollup key so index.html resets cleanly
+            const anyLeft = SCIENCE_BRANCHES.some(b => getBranchResult(b) !== null);
+            if (!anyLeft) {
+                localStorage.removeItem(SHARED_KEYS.PORTAL_SCIENCE_ROLLUP);
+            }
+
+            renderScienceCards();
+            showToast(`${branch.title} Reset`, `Cleared assessment progress for ${branch.title}.`, 'warning');
+        };
+
+        document.getElementById('reset-all-science-btn').addEventListener('click', () => {
+            SCIENCE_BRANCHES.forEach(b => localStorage.removeItem(b.storageKey));
+            localStorage.removeItem(SHARED_KEYS.PORTAL_SCIENCE_ROLLUP);
+            renderScienceCards();
+            showToast('All Science Modules Reset', 'Cleared progress across all 6 science branches.', 'warning');
+        });
+
+        document.getElementById('sync-all-btn').addEventListener('click', () => {
+            renderUserProfile();
+            renderScienceCards();
+            showToast('Telemetry Synced', 'Refreshed scores across all 6 science disciplines.', 'info');
+        });
+
+        // Listen for cross-tab localStorage updates
+        window.addEventListener('storage', () => {
+            renderUserProfile();
+            renderScienceCards();
+        });
+
+        // ==========================================
+        // 8. GRACEFUL NAVIGATION & MISSING FILE MODAL
+        // ==========================================
+        const missingModal = document.getElementById('missing-file-modal');
+        const modalFilename = document.getElementById('modal-filename');
+        const modalFilenameBold = document.getElementById('modal-filename-bold');
+        const modalSimulateBtn = document.getElementById('modal-simulate-btn');
+        let pendingBranchId = 'biology';
+
+        function openMissingModal(filename, branchId) {
+            modalFilename.textContent = filename;
+            modalFilenameBold.textContent = filename;
+            pendingBranchId = branchId;
+            missingModal.classList.remove('hidden');
+            missingModal.classList.add('flex');
+        }
+
+        window.closeMissingModal = function() {
+            missingModal.classList.add('hidden');
+            missingModal.classList.remove('flex');
+        };
+
+        modalSimulateBtn.addEventListener('click', () => {
+            simulateBranchScore(pendingBranchId);
+            closeMissingModal();
+        });
+
+        function attachLaunchListeners() {
+            document.querySelectorAll('.launch-branch-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const targetFile = btn.getAttribute('data-target-file');
+                    const branchId = btn.getAttribute('data-branch-id');
+
+                    // On local file:// protocol, let the browser navigate natively
+                    if (window.location.protocol === 'file:') {
+                        return;
+                    }
+
+                    // On HTTP/HTTPS or preview hosts, verify file exists first
+                    e.preventDefault();
+                    try {
+                        const res = await fetch(targetFile, { method: 'HEAD' });
+                        if (res.ok) {
+                            window.location.href = targetFile;
+                        } else {
+                            openMissingModal(targetFile, branchId);
+                        }
+                    } catch (err) {
+                        openMissingModal(targetFile, branchId);
+                    }
+                });
+            });
+        }
+
+        // ==========================================
+        // 9. DEVELOPER DOCS ACCORDION & COPY SNIPPET
+        // ==========================================
+        document.getElementById('toggle-dev-docs').addEventListener('click', () => {
+            document.getElementById('dev-docs-content').classList.toggle('hidden');
+            document.getElementById('dev-docs-chevron').classList.toggle('rotate-180');
+        });
+
+        document.getElementById('copy-snippet-btn').addEventListener('click', () => {
+            const codeText = document.getElementById('integration-code-snippet').innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = codeText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                document.getElementById('copy-btn-text').textContent = 'Copied!';
+                showToast('Snippet Copied', 'Science module integration snippet copied to clipboard.', 'success');
+                setTimeout(() => {
+                    document.getElementById('copy-btn-text').textContent = 'Copy Code';
+                }, 2000);
+            } catch (err) {
+                showToast('Copy Failed', 'Please select and copy the code manually.', 'warning');
+            }
+            document.body.removeChild(textarea);
+        });
+
+        // ==========================================
+        // 10. AMBIENT FLOATING SCIENCE SYMBOLS CANVAS
+        // ==========================================
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        const symbols = ['⚛', 'H₂O', 'DNA', 'E=mc²', 'CO₂', 'F=ma', 'pH', 'O₂', 'ΔT', 'λ', 'Ω', 'NaCl'];
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class ScienceParticle {
+            constructor() {
+                this.reset(true);
+            }
+            reset(initial = false) {
+                this.x = Math.random() * canvas.width;
+                this.y = initial ? Math.random() * canvas.height : canvas.height + 30;
+                this.symbol = symbols[Math.floor(Math.random() * symbols.length)];
+                this.size = Math.floor(Math.random() * 13) + 13;
+                this.speedY = -(Math.random() * 0.4 + 0.15);
+                this.speedX = (Math.random() - 0.5) * 0.28;
+                this.opacity = Math.random() * 0.14 + 0.04;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.007;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.rotation += this.rotationSpeed;
+                if (this.y < -40) this.reset(false);
+            }
+            draw() {
+                const isDark = htmlEl.classList.contains('dark');
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.font = `600 ${this.size}px "JetBrains Mono", monospace`;
+                ctx.fillStyle = isDark
+                    ? `rgba(52, 211, 153, ${this.opacity})`
+                    : `rgba(16, 185, 129, ${this.opacity})`;
+                ctx.textAlign = 'center';
+                ctx.fillText(this.symbol, 0, 0);
+                ctx.restore();
+            }
+        }
+
+        function initParticles() {
+            resizeCanvas();
+            const count = Math.min(Math.floor(window.innerWidth / 48), 30);
+            particles = Array.from({ length: count }, () => new ScienceParticle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // ==========================================
+        // 11. BOOT APPLICATION ON LOAD
+        // ==========================================
+        window.onload = function() {
+            renderUserProfile();
+            renderScienceCards();
+            initParticles();
+            animateParticles();
+        };
+    </script>
+</body>
+</html>
