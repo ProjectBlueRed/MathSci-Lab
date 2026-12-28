@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chemistry Landing Page | SciMath Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.82);
+            --glass-border: rgba(255, 255, 255, 0.55);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        html.dark {
+            --glass-bg: rgba(15, 23, 42, 0.82);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.38);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.7);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
+
+    <!-- Ambient Chemistry Symbols Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Navigation Header -->
+    <header class="sticky top-0 z-40 glass-card border-b border-slate-200/60 dark:border-slate-800/60">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Left: Back Button & Breadcrumb Trail -->
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="science-hub.html" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80 text-xs sm:text-sm font-semibold transition-all shrink-0">
+                    <i data-lucide="arrow-left" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                    <span>Science Hub</span>
+                </a>
+
+                <nav aria-label="Breadcrumb" class="hidden md:flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">
+                    <a href="index.html" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">SciMath Portal</a>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                    <a href="science-hub.html" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Science Hub</a>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                    <span class="font-semibold text-slate-800 dark:text-slate-100 truncate">Chemistry</span>
+                </nav>
+            </div>
+
+            <!-- Right: Student Name Badge & Theme Toggle -->
+            <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                <button type="button" id="edit-profile-btn" title="Click to set or edit student name" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/90 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium transition-all">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="nav-username-display" class="text-slate-700 dark:text-slate-200 max-w-[115px] sm:max-w-[170px] truncate">Guest Explorer</span>
+                    <i data-lucide="pencil" class="w-3.5 h-3.5 text-slate-400"></i>
+                </button>
+
+                <button id="theme-toggle" aria-label="Toggle Dark Mode" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <i data-lucide="moon" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                    <i data-lucide="sun" class="w-5 h-5 block dark:hidden text-indigo-600"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-10">
+
+        <!-- 1. Hero & Chemistry Mastery Banner -->
+        <section class="glass-card rounded-3xl p-6 sm:p-9 relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-72 h-72 bg-emerald-500/10 dark:bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-cyan-500/10 dark:bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- Greeting & Chemistry Overview -->
+                <div class="lg:col-span-7 space-y-3.5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200/80 dark:border-emerald-800/80 text-emerald-700 dark:text-emerald-300 text-xs font-semibold uppercase tracking-wider">
+                        <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i>
+                        Chemistry Lab &bull; Five Interactive Exercises
+                    </div>
+
+                    <h1 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                        Chemistry Studio, <span id="hero-student-name" class="bg-clip-text text-transparent bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500 dark:from-emerald-400 dark:via-teal-300 dark:to-cyan-400">Future Chemist!</span>
+                    </h1>
+
+                    <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+                        Master core chemistry topics across five dedicated exercises:
+                        <strong class="font-semibold text-emerald-600 dark:text-emerald-400">1. Atom</strong>,
+                        <strong class="font-semibold text-amber-600 dark:text-amber-400">2. Radioactive Decay</strong>,
+                        <strong class="font-semibold text-cyan-600 dark:text-cyan-400">3. Electron Configuration</strong>,
+                        <strong class="font-semibold text-violet-600 dark:text-violet-400">4. Ionization Energy &amp; Electronegativity</strong>, and
+                        <strong class="font-semibold text-rose-600 dark:text-rose-400">5. Molecular Mass (Formula Mass) &amp; Percent Composition</strong>.
+                        Scores automatically sync with <code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">science-hub.html</code> and <code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">index.html</code>.
+                    </p>
+                </div>
+
+                <!-- Chemistry Aggregate Progress Card -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white/90 dark:bg-slate-900/90 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="p-2 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400">
+                                    <i data-lucide="award" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-sm font-bold text-slate-900 dark:text-white">Chemistry Lab Progress</h2>
+                                    <p id="chem-rank-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Novice Chemist</p>
+                                </div>
+                            </div>
+                            <span id="chem-overall-pct" class="text-2xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400">0%</span>
+                        </div>
+
+                        <div class="w-full h-3.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
+                            <div id="chem-overall-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-cyan-500 to-rose-500 transition-all duration-700 ease-out" style="width: 0%"></div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-1">
+                            <span id="chem-completed-label">0 of 5 Exercises Completed</span>
+                            <span id="chem-points-label" class="font-mono font-semibold text-slate-700 dark:text-slate-200">0 / 65 pts</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Five Chemistry Exercises Grid -->
+        <section class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
+                        <i data-lucide="list-checks" class="w-6 h-6 text-emerald-600 dark:text-emerald-400"></i>
+                        Chemistry Exercises
+                    </h2>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm mt-1">
+                        Select an exercise below to launch the interactive lab or simulate a sample score.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" id="sync-chem-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all flex items-center gap-1.5 border border-slate-200/70 dark:border-slate-700">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        Sync Scores
+                    </button>
+                    <button type="button" id="reset-chem-btn" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-800/60 text-xs font-semibold transition-all flex items-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        Reset Chemistry
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+
+                <!-- EXERCISE 1: ATOM -->
+                <article class="group glass-card rounded-3xl p-6 sm:p-8 border-2 border-transparent hover:border-emerald-500/45 dark:hover:border-emerald-400/45 transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-40 h-40 bg-emerald-500/10 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110 pointer-events-none"></div>
+
+                    <div class="space-y-5 relative z-10">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg shadow-emerald-500/25 group-hover:rotate-6 transition-transform shrink-0">
+                                    <i data-lucide="atom" class="w-7 h-7"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[11px] font-mono uppercase tracking-wider font-bold text-emerald-600 dark:text-emerald-400">
+                                        Part 1 &bull; 15 Points
+                                    </span>
+                                    <h3 class="text-2xl font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                                        1. Atom
+                                    </h3>
+                                </div>
+                            </div>
+
+                            <span id="atom-status-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">
+                                Not Started
+                            </span>
+                        </div>
+
+                        <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
+                            Determine the exact number of <strong class="text-slate-800 dark:text-slate-100">protons, neutrons, and electrons</strong> for neutral atoms, isotopes, and ions on a live Bohr model visualizer. Score <strong class="text-amber-600 dark:text-amber-400">15/15</strong> to earn the <strong>Atomic Master Badge</strong>.
+                        </p>
+
+                        <div class="flex flex-wrap gap-2">
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">Protons &amp; Neutrons</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">Electrons &amp; Ions</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">Bohr Visualizer</span>
+                        </div>
+
+                        <!-- Live Score Box -->
+                        <div class="p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span id="atom-score-detail" class="text-slate-500 dark:text-slate-400 font-medium">Awaiting completion</span>
+                                <span id="atom-score-readout" class="font-mono font-bold text-slate-900 dark:text-white">-- / 15</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                <div id="atom-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 pt-5 mt-6 border-t border-slate-200/70 dark:border-slate-800 relative z-10">
+                        <a href="atom.html" data-target="atom.html" data-exercise="atom" class="launch-exercise-btn w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-sm shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2">
+                            <span>Start Part 1: Atom</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                        <button type="button" onclick="simulateExercise('atom')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-50/80 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-medium text-xs transition-colors flex items-center justify-center gap-1.5 border border-emerald-200/60 dark:border-emerald-800/60">
+                            <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+                            Simulate Sample Atom Score (15/15)
+                        </button>
+                    </div>
+                </article>
+
+                <!-- EXERCISE 2: RADIOACTIVE DECAY -->
+                <article class="group glass-card rounded-3xl p-6 sm:p-8 border-2 border-transparent hover:border-amber-500/45 dark:hover:border-amber-400/45 transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-40 h-40 bg-amber-500/10 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110 pointer-events-none"></div>
+
+                    <div class="space-y-5 relative z-10">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-lg shadow-amber-500/25 group-hover:rotate-6 transition-transform shrink-0">
+                                    <i data-lucide="radiation" class="w-7 h-7"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[11px] font-mono uppercase tracking-wider font-bold text-amber-600 dark:text-amber-400">
+                                        Part 2 &bull; 10 Points
+                                    </span>
+                                    <h3 class="text-2xl font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                                        2. Radioactive Decay
+                                    </h3>
+                                </div>
+                            </div>
+
+                            <span id="decay-status-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">
+                                Not Started
+                            </span>
+                        </div>
+
+                        <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
+                            Balance nuclear reactions involving <strong class="text-slate-800 dark:text-slate-100">alpha, beta, and gamma decay</strong>, identify daughter nuclides, and calculate remaining amounts across <strong class="text-amber-600 dark:text-amber-400">half-life</strong> intervals.
+                        </p>
+
+                        <div class="flex flex-wrap gap-2">
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60">Alpha / Beta / Gamma</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60">Nuclear Equations</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60">Half-Life</span>
+                        </div>
+
+                        <!-- Live Score Box -->
+                        <div class="p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span id="decay-score-detail" class="text-slate-500 dark:text-slate-400 font-medium">Awaiting completion</span>
+                                <span id="decay-score-readout" class="font-mono font-bold text-slate-900 dark:text-white">-- / 10</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                <div id="decay-progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 pt-5 mt-6 border-t border-slate-200/70 dark:border-slate-800 relative z-10">
+                        <a href="radioactive-decay.html" data-target="radioactive-decay.html" data-exercise="decay" class="launch-exercise-btn w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-semibold text-sm shadow-lg shadow-amber-500/25 transition-all flex items-center justify-center gap-2">
+                            <span>Start Part 2: Radioactive Decay</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                        <button type="button" onclick="simulateExercise('decay')" class="w-full py-2.5 px-4 rounded-xl bg-amber-50/80 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 font-medium text-xs transition-colors flex items-center justify-center gap-1.5 border border-amber-200/60 dark:border-amber-800/60">
+                            <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+                            Simulate Sample Decay Score (9/10)
+                        </button>
+                    </div>
+                </article>
+
+                <!-- EXERCISE 3: ELECTRON CONFIGURATION -->
+                <article class="group glass-card rounded-3xl p-6 sm:p-8 border-2 border-transparent hover:border-cyan-500/45 dark:hover:border-cyan-400/45 transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-40 h-40 bg-cyan-500/10 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110 pointer-events-none"></div>
+
+                    <div class="space-y-5 relative z-10">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500 to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-cyan-500/25 group-hover:-rotate-6 transition-transform shrink-0">
+                                    <i data-lucide="orbit" class="w-7 h-7"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[11px] font-mono uppercase tracking-wider font-bold text-cyan-600 dark:text-cyan-400">
+                                        Part 3 &bull; 20 Points (Pass: 15/20)
+                                    </span>
+                                    <h3 class="text-2xl font-bold text-slate-900 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors">
+                                        3. Electron Configuration
+                                    </h3>
+                                </div>
+                            </div>
+
+                            <span id="electron-status-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">
+                                Not Started
+                            </span>
+                        </div>
+
+                        <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
+                            Write ground-state subshell configurations in <strong>Part 1 (10 pts)</strong> and identify energy level, <code class="font-mono text-xs">spdf</code>-block, valence electrons, atomic number, and element symbol in <strong>Part 2 (10 pts)</strong>. Export a downloadable <strong>PNG summary</strong> upon completion.
+                        </p>
+
+                        <div class="flex flex-wrap gap-2">
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-800/60">Aufbau Filling</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-800/60">spdf Blocks &amp; Valence</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-800/60">PNG Summary Export</span>
+                        </div>
+
+                        <!-- Live Score Box -->
+                        <div class="p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span id="electron-score-detail" class="text-slate-500 dark:text-slate-400 font-medium">Awaiting completion</span>
+                                <span id="electron-score-readout" class="font-mono font-bold text-slate-900 dark:text-white">-- / 20</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                <div id="electron-progress-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-500 to-indigo-500 transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 pt-5 mt-6 border-t border-slate-200/70 dark:border-slate-800 relative z-10">
+                        <a href="electron-configuration.html" data-target="electron-configuration.html" data-exercise="electron" class="launch-exercise-btn w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-cyan-500/25 transition-all flex items-center justify-center gap-2">
+                            <span>Start Part 3: Electron Configuration</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                        <button type="button" onclick="simulateExercise('electron')" class="w-full py-2.5 px-4 rounded-xl bg-cyan-50/80 hover:bg-cyan-100 dark:bg-cyan-950/40 dark:hover:bg-cyan-900/60 text-cyan-700 dark:text-cyan-300 font-medium text-xs transition-colors flex items-center justify-center gap-1.5 border border-cyan-200/60 dark:border-cyan-800/60">
+                            <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+                            Simulate Sample Config Score (18/20 PASSED)
+                        </button>
+                    </div>
+                </article>
+
+                <!-- EXERCISE 4: IONIZATION ENERGY AND ELECTRONEGATIVITY -->
+                <article class="group glass-card rounded-3xl p-6 sm:p-8 border-2 border-transparent hover:border-violet-500/45 dark:hover:border-violet-400/45 transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-40 h-40 bg-violet-500/10 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110 pointer-events-none"></div>
+
+                    <div class="space-y-5 relative z-10">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white flex items-center justify-center shadow-lg shadow-violet-500/25 group-hover:-rotate-6 transition-transform shrink-0">
+                                    <i data-lucide="zap" class="w-7 h-7"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[11px] font-mono uppercase tracking-wider font-bold text-violet-600 dark:text-violet-400">
+                                        Part 4 &bull; 10 Points
+                                    </span>
+                                    <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors leading-snug">
+                                        4. Ionization Energy &amp; Electronegativity
+                                    </h3>
+                                </div>
+                            </div>
+
+                            <span id="trends-status-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">
+                                Not Started
+                            </span>
+                        </div>
+
+                        <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
+                            Analyze periodic trends across <strong class="text-slate-800 dark:text-slate-100">periods and groups</strong> to compare first <strong>ionization energy</strong>, <strong>electronegativity</strong>, electron shielding, and bond polarity.
+                        </p>
+
+                        <div class="flex flex-wrap gap-2">
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200/60 dark:border-violet-800/60">Periodic Trends</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200/60 dark:border-violet-800/60">Ionization Energy</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200/60 dark:border-violet-800/60">Electronegativity</span>
+                        </div>
+
+                        <!-- Live Score Box -->
+                        <div class="p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span id="trends-score-detail" class="text-slate-500 dark:text-slate-400 font-medium">Awaiting completion</span>
+                                <span id="trends-score-readout" class="font-mono font-bold text-slate-900 dark:text-white">-- / 10</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                <div id="trends-progress-bar" class="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 pt-5 mt-6 border-t border-slate-200/70 dark:border-slate-800 relative z-10">
+                        <a href="ionization-energy-electronegativity.html" data-target="ionization-energy-electronegativity.html" data-exercise="trends" class="launch-exercise-btn w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-semibold text-sm shadow-lg shadow-violet-500/25 transition-all flex items-center justify-center gap-2">
+                            <span>Start Part 4: Ionization &amp; Electronegativity</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                        <button type="button" onclick="simulateExercise('trends')" class="w-full py-2.5 px-4 rounded-xl bg-violet-50/80 hover:bg-violet-100 dark:bg-violet-950/40 dark:hover:bg-violet-900/60 text-violet-700 dark:text-violet-300 font-medium text-xs transition-colors flex items-center justify-center gap-1.5 border border-violet-200/60 dark:border-violet-800/60">
+                            <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+                            Simulate Sample Trends Score (9/10)
+                        </button>
+                    </div>
+                </article>
+
+                <!-- EXERCISE 5: MOLECULAR MASS (FORMULA MASS) AND PERCENT COMPOSITION -->
+                <article class="md:col-span-2 group glass-card rounded-3xl p-6 sm:p-8 border-2 border-transparent hover:border-rose-500/45 dark:hover:border-rose-400/45 transition-all duration-300 hover:-translate-y-1 flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-8 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-52 h-52 bg-rose-500/10 rounded-bl-full -mr-10 -mt-10 transition-transform group-hover:scale-110 pointer-events-none"></div>
+
+                    <div class="space-y-5 relative z-10 flex-1">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow-lg shadow-rose-500/25 group-hover:rotate-6 transition-transform shrink-0">
+                                    <i data-lucide="scale" class="w-7 h-7"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[11px] font-mono uppercase tracking-wider font-bold text-rose-600 dark:text-rose-400">
+                                        Part 5 &bull; 10 Points
+                                    </span>
+                                    <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors leading-snug">
+                                        5. Molecular Mass (Formula Mass) &amp; Percent Composition
+                                    </h3>
+                                </div>
+                            </div>
+
+                            <span id="mass-status-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">
+                                Not Started
+                            </span>
+                        </div>
+
+                        <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed max-w-2xl">
+                            Calculate <strong class="text-slate-800 dark:text-slate-100">molecular mass (formula mass)</strong> using atomic weights from chemical formulas, then compute the <strong>percent composition by mass</strong> for each element in ionic and covalent compounds.
+                        </p>
+
+                        <div class="flex flex-wrap gap-2">
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60">Formula Mass</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60">Atomic Weights</span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/60">Percent Composition</span>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 w-full md:w-[360px] shrink-0 space-y-4 md:border-l md:border-slate-200/70 md:dark:border-slate-800 md:pl-8 pt-5 md:pt-0 border-t md:border-t-0 border-slate-200/70 dark:border-slate-800">
+                        <!-- Live Score Box -->
+                        <div class="p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-900/85 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span id="mass-score-detail" class="text-slate-500 dark:text-slate-400 font-medium">Awaiting completion</span>
+                                <span id="mass-score-readout" class="font-mono font-bold text-slate-900 dark:text-white">-- / 10</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                <div id="mass-progress-bar" class="h-full rounded-full bg-gradient-to-r from-rose-500 to-pink-500 transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            <a href="formula-mass-percent-composition.html" data-target="formula-mass-percent-composition.html" data-exercise="mass" class="launch-exercise-btn w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-semibold text-sm shadow-lg shadow-rose-500/25 transition-all flex items-center justify-center gap-2">
+                                <span>Start Part 5: Formula Mass &amp; % Comp</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </a>
+                            <button type="button" onclick="simulateExercise('mass')" class="w-full py-2.5 px-4 rounded-xl bg-rose-50/80 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 font-medium text-xs transition-colors flex items-center justify-center gap-1.5 border border-rose-200/60 dark:border-rose-800/60">
+                                <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+                                Simulate Sample Mass Score (10/10)
+                            </button>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Student Name Modal -->
+    <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i data-lucide="user-check" class="w-5 h-5 text-emerald-500"></i>
+                    Student Explorer Name
+                </h3>
+                <button type="button" onclick="closeProfileModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                Your name syncs across <code class="font-mono text-xs text-emerald-600 dark:text-emerald-400">scimath_user</code> in localStorage.
+            </p>
+            <form id="profile-modal-form" class="space-y-4">
+                <input type="text" id="profile-modal-input" maxlength="32" required placeholder="Enter your name..." class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                <div class="flex gap-2.5">
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition-colors">
+                        Save Name
+                    </button>
+                    <button type="button" onclick="closeProfileModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Missing File Fallback Modal -->
+    <div id="missing-file-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-5">
+            <div class="flex items-start justify-between">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                    <i data-lucide="file-code-2" class="w-6 h-6"></i>
+                </div>
+                <button type="button" onclick="closeMissingModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-2">
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white">
+                    Exercise File <code id="modal-filename" class="text-emerald-600 dark:text-emerald-400 font-mono break-all">atom.html</code> Not Found
+                </h3>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Save <strong id="modal-filename-bold" class="break-all">atom.html</strong> in the same folder as <code class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">chemistry.html</code> so clicking Start launches it directly.
+                </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <button type="button" id="modal-simulate-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition-colors flex items-center justify-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    Simulate Completion
+                </button>
+                <button type="button" onclick="closeMissingModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium text-sm transition-colors">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200/70 dark:border-slate-800/70 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p>SciMath Portal &bull; Chemistry Exercises (Parts 1&ndash;5)</p>
+            <p>LocalStorage Telemetry Sync Active</p>
+        </div>
+    </footer>
+
+    <!-- Application Script -->
+    <script>
+        lucide.createIcons();
+
+        const KEYS = {
+            USER: 'scimath_user',
+            THEME: 'scimath_theme',
+            ATOM: 'atom_result',
+            DECAY: 'radioactive_decay_result',
+            ELECTRON: 'electron_config_result',
+            TRENDS: 'ionization_electronegativity_result',
+            MASS: 'formula_mass_result',
+            CHEMISTRY: 'chemistry_result',
+            SCIENCE: 'science_result'
+        };
+
+        // ==========================================
+        // 1. THEME & TOASTS
+        // ==========================================
+        const htmlEl = document.documentElement;
+        const themeToggleBtn = document.getElementById('theme-toggle');
+
+        function initTheme() {
+            const saved = localStorage.getItem(KEYS.THEME);
+            if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                htmlEl.classList.add('dark');
+            } else {
+                htmlEl.classList.remove('dark');
+            }
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            htmlEl.classList.toggle('dark');
+            localStorage.setItem(KEYS.THEME, htmlEl.classList.contains('dark') ? 'dark' : 'light');
+        });
+
+        initTheme();
+
+        function showToast(title, message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const isWarn = type === 'warning';
+            const borderClass = isWarn ? 'border-amber-500/50' : 'border-emerald-500/50';
+            const iconName = isWarn ? 'alert-circle' : 'check-circle-2';
+            const iconColor = isWarn ? 'text-amber-500' : 'text-emerald-500';
+            toast.className = `pointer-events-auto flex items-start gap-3 p-4 rounded-2xl border ${borderClass} bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 shadow-xl backdrop-blur-md transition-all duration-300 translate-y-4 opacity-0`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-5 h-5 ${iconColor} shrink-0 mt-0.5"></i>
+                <div class="flex-1 text-xs sm:text-sm">
+                    <p class="font-bold">${title}</p>
+                    <p class="text-slate-500 dark:text-slate-400 mt-0.5">${message}</p>
+                </div>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons({ root: toast });
+            requestAnimationFrame(() => toast.classList.remove('translate-y-4', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ==========================================
+        // 2. USER PROFILE
+        // ==========================================
+        function renderUserProfile() {
+            const saved = localStorage.getItem(KEYS.USER);
+            const navDisp = document.getElementById('nav-username-display');
+            const heroDisp = document.getElementById('hero-student-name');
+            if (saved && saved.trim()) {
+                const clean = saved.trim();
+                navDisp.textContent = clean;
+                heroDisp.textContent = `${clean}!`;
+            } else {
+                navDisp.textContent = 'Guest Explorer';
+                heroDisp.textContent = 'Future Chemist!';
+            }
+        }
+
+        const profileModal = document.getElementById('profile-modal');
+        const profileModalInput = document.getElementById('profile-modal-input');
+
+        document.getElementById('edit-profile-btn').addEventListener('click', () => {
+            profileModalInput.value = localStorage.getItem(KEYS.USER) || '';
+            profileModal.classList.remove('hidden');
+            profileModal.classList.add('flex');
+            profileModalInput.focus();
+        });
+
+        window.closeProfileModal = function() {
+            profileModal.classList.add('hidden');
+            profileModal.classList.remove('flex');
+        };
+
+        document.getElementById('profile-modal-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = profileModalInput.value.trim();
+            if (val) {
+                localStorage.setItem(KEYS.USER, val);
+                renderUserProfile();
+                showToast('Name Updated', `Synced "${val}" to SciMath Portal.`);
+            }
+            closeProfileModal();
+        });
+
+        // ==========================================
+        // 3. EXERCISE RESULTS & PORTAL ROLLUP
+        // ==========================================
+        function safeParse(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : null;
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function getAtomResult() {
+            const direct = safeParse(KEYS.ATOM);
+            if (direct && typeof direct.score === 'number') return direct;
+
+            // Check legacy science_result if it came from the earlier Parts of an Atom app
+            const legacySci = safeParse(KEYS.SCIENCE);
+            if (legacySci && typeof legacySci.score === 'number' && !legacySci.isHubRollup && legacySci.topic === 'Parts of an Atom') {
+                localStorage.setItem(KEYS.ATOM, JSON.stringify(legacySci));
+                return legacySci;
+            }
+            return null;
+        }
+
+        function getResult(key) {
+            const direct = safeParse(key);
+            if (direct && typeof direct.score === 'number') return direct;
+            return null;
+        }
+
+        function updateExerciseCard(prefix, res, defaultTotal, options = {}) {
+            const badgeEl = document.getElementById(`${prefix}-status-badge`);
+            const detailEl = document.getElementById(`${prefix}-score-detail`);
+            const readoutEl = document.getElementById(`${prefix}-score-readout`);
+            const barEl = document.getElementById(`${prefix}-progress-bar`);
+
+            const total = (res && typeof res.total === 'number' && res.total > 0) ? res.total : defaultTotal;
+
+            if (!res) {
+                badgeEl.textContent = 'Not Started';
+                badgeEl.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0';
+                detailEl.textContent = 'Awaiting completion';
+                readoutEl.textContent = `-- / ${total}`;
+                barEl.style.width = '0%';
+                return { completed: false, earned: 0, total };
+            }
+
+            const pct = Math.min(100, Math.round((res.score / total) * 100));
+
+            if (options.isAtom) {
+                const isMaster = res.score >= total;
+                badgeEl.textContent = isMaster ? 'Atomic Master' : `${pct}% Done`;
+                badgeEl.className = isMaster
+                    ? 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/90 dark:text-amber-300 border border-amber-300 dark:border-amber-600/60 shrink-0'
+                    : 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shrink-0';
+                detailEl.textContent = `Badge: ${res.badge || (isMaster ? 'Atomic Master' : 'Completed')}`;
+            } else if (options.isElectron) {
+                const passed = typeof res.passed === 'boolean' ? res.passed : res.score >= 15;
+                badgeEl.textContent = passed ? 'PASSED' : 'Needs Practice';
+                badgeEl.className = passed
+                    ? 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shrink-0'
+                    : 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shrink-0';
+                detailEl.textContent = `Part 1: ${res.part1Score ?? '-'}/10 • Part 2: ${res.part2Score ?? '-'}/10`;
+            } else {
+                const passed = typeof res.passed === 'boolean' ? res.passed : res.score >= Math.ceil(total * 0.75);
+                badgeEl.textContent = passed ? 'PASSED' : 'Needs Practice';
+                badgeEl.className = passed
+                    ? 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shrink-0'
+                    : 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800 shrink-0';
+                detailEl.textContent = res.badge ? `Badge: ${res.badge}` : `Accuracy: ${pct}%`;
+            }
+
+            readoutEl.textContent = `${res.score} / ${total}`;
+            barEl.style.width = `${pct}%`;
+            return { completed: true, earned: res.score, total };
+        }
+
+        function renderChemistryDashboard() {
+            const results = [
+                updateExerciseCard('atom', getAtomResult(), 15, { isAtom: true }),
+                updateExerciseCard('decay', getResult(KEYS.DECAY), 10),
+                updateExerciseCard('electron', getResult(KEYS.ELECTRON), 20, { isElectron: true }),
+                updateExerciseCard('trends', getResult(KEYS.TRENDS), 10),
+                updateExerciseCard('mass', getResult(KEYS.MASS), 10)
+            ];
+
+            const completedCount = results.filter(r => r.completed).length;
+            const earnedPts = results.reduce((sum, r) => sum + r.earned, 0);
+            const maxPts = results.reduce((sum, r) => sum + r.total, 0);
+
+            // --- Overall Chemistry Card ---
+            const overallPct = maxPts > 0 ? Math.min(100, Math.round((earnedPts / maxPts) * 100)) : 0;
+            document.getElementById('chem-overall-pct').textContent = `${overallPct}%`;
+            document.getElementById('chem-overall-bar').style.width = `${overallPct}%`;
+            document.getElementById('chem-completed-label').textContent = `${completedCount} of 5 Exercises Completed`;
+            document.getElementById('chem-points-label').textContent = `${earnedPts} / ${maxPts} pts`;
+            document.getElementById('chem-rank-subtitle').textContent =
+                completedCount === 0 ? 'Novice Chemist' : (overallPct >= 80 ? 'Chemistry Lab Specialist' : 'Chemistry Apprentice');
+
+            // Sync aggregate rollup to chemistry_result & science_result
+            if (completedCount > 0) {
+                const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const rollup = {
+                    score: earnedPts,
+                    total: maxPts,
+                    accuracy: overallPct,
+                    badge: overallPct >= 80 ? 'Chemistry Specialist' : 'Chemistry Explorer',
+                    topic: 'Atom, Decay, Electron Config, Periodic Trends & Formula Mass',
+                    completed: completedCount === 5,
+                    timestamp: nowStr
+                };
+                localStorage.setItem(KEYS.CHEMISTRY, JSON.stringify(rollup));
+                localStorage.setItem(KEYS.SCIENCE, JSON.stringify({ ...rollup, isHubRollup: true }));
+            }
+        }
+
+        window.simulateExercise = function(which) {
+            const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            if (which === 'atom') {
+                localStorage.setItem(KEYS.ATOM, JSON.stringify({
+                    score: 15,
+                    total: 15,
+                    accuracy: 100,
+                    badge: 'Atomic Master',
+                    topic: 'Parts of an Atom',
+                    completed: true,
+                    timestamp: nowStr
+                }));
+                showToast('Atom Score Simulated', 'Saved 15/15 (Atomic Master Badge) for Part 1: Atom.');
+            } else if (which === 'decay') {
+                localStorage.setItem(KEYS.DECAY, JSON.stringify({
+                    score: 9,
+                    total: 10,
+                    accuracy: 90,
+                    passed: true,
+                    badge: 'Decay Specialist',
+                    topic: 'Radioactive Decay',
+                    completed: true,
+                    timestamp: nowStr
+                }));
+                showToast('Decay Score Simulated', 'Saved 9/10 (PASSED) for Part 2: Radioactive Decay.');
+            } else if (which === 'electron') {
+                localStorage.setItem(KEYS.ELECTRON, JSON.stringify({
+                    score: 18,
+                    total: 20,
+                    part1Score: 9,
+                    part2Score: 9,
+                    accuracy: 90,
+                    passed: true,
+                    badge: 'Configuration Certified',
+                    topic: 'Electron Configuration',
+                    completed: true,
+                    timestamp: nowStr
+                }));
+                showToast('Configuration Score Simulated', 'Saved 18/20 (PASSED) for Part 3: Electron Configuration.');
+            } else if (which === 'trends') {
+                localStorage.setItem(KEYS.TRENDS, JSON.stringify({
+                    score: 9,
+                    total: 10,
+                    accuracy: 90,
+                    passed: true,
+                    badge: 'Trends Analyst',
+                    topic: 'Ionization Energy and Electronegativity',
+                    completed: true,
+                    timestamp: nowStr
+                }));
+                showToast('Trends Score Simulated', 'Saved 9/10 (PASSED) for Part 4: Ionization Energy & Electronegativity.');
+            } else if (which === 'mass') {
+                localStorage.setItem(KEYS.MASS, JSON.stringify({
+                    score: 10,
+                    total: 10,
+                    accuracy: 100,
+                    passed: true,
+                    badge: 'Stoichiometry Master',
+                    topic: 'Molecular Mass (Formula Mass) and Percent Composition',
+                    completed: true,
+                    timestamp: nowStr
+                }));
+                showToast('Formula Mass Score Simulated', 'Saved 10/10 (PASSED) for Part 5: Formula Mass & Percent Composition.');
+            }
+            renderChemistryDashboard();
+        };
+
+        document.getElementById('reset-chem-btn').addEventListener('click', () => {
+            localStorage.removeItem(KEYS.ATOM);
+            localStorage.removeItem(KEYS.DECAY);
+            localStorage.removeItem(KEYS.ELECTRON);
+            localStorage.removeItem(KEYS.TRENDS);
+            localStorage.removeItem(KEYS.MASS);
+            localStorage.removeItem(KEYS.CHEMISTRY);
+            localStorage.removeItem(KEYS.SCIENCE);
+            renderChemistryDashboard();
+            showToast('Chemistry Reset', 'Cleared progress for all five chemistry exercises.', 'warning');
+        });
+
+        document.getElementById('sync-chem-btn').addEventListener('click', () => {
+            renderUserProfile();
+            renderChemistryDashboard();
+            showToast('Scores Synced', 'Refreshed latest exercise telemetry.');
+        });
+
+        window.addEventListener('storage', () => {
+            renderUserProfile();
+            renderChemistryDashboard();
+        });
+
+        // ==========================================
+        // 4. MISSING FILE FALLBACK MODAL
+        // ==========================================
+        const missingModal = document.getElementById('missing-file-modal');
+        const modalFilename = document.getElementById('modal-filename');
+        const modalFilenameBold = document.getElementById('modal-filename-bold');
+        const modalSimulateBtn = document.getElementById('modal-simulate-btn');
+        let pendingExercise = 'atom';
+
+        function openMissingModal(filename, exerciseType) {
+            modalFilename.textContent = filename;
+            modalFilenameBold.textContent = filename;
+            pendingExercise = exerciseType;
+            missingModal.classList.remove('hidden');
+            missingModal.classList.add('flex');
+        }
+
+        window.closeMissingModal = function() {
+            missingModal.classList.add('hidden');
+            missingModal.classList.remove('flex');
+        };
+
+        modalSimulateBtn.addEventListener('click', () => {
+            simulateExercise(pendingExercise);
+            closeMissingModal();
+        });
+
+        document.querySelectorAll('.launch-exercise-btn').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const targetFile = btn.getAttribute('data-target');
+                const exerciseType = btn.getAttribute('data-exercise');
+
+                if (window.location.protocol === 'file:') {
+                    return;
+                }
+
+                e.preventDefault();
+                try {
+                    const res = await fetch(targetFile, { method: 'HEAD' });
+                    if (res.ok) {
+                        window.location.href = targetFile;
+                    } else {
+                        openMissingModal(targetFile, exerciseType);
+                    }
+                } catch (err) {
+                    openMissingModal(targetFile, exerciseType);
+                }
+            });
+        });
+
+        // ==========================================
+        // 5. AMBIENT FLOATING CHEMISTRY SYMBOLS
+        // ==========================================
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        const symbols = ['1s²', '2p⁶', '3d¹⁰', 'p⁺', 'n⁰', 'e⁻', 'α', 'β⁻', 'γ', 't½', 'IE₁', 'χ', 'H₂O', 'g/mol', '%', '⚛'];
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class ChemParticle {
+            constructor() {
+                this.reset(true);
+            }
+            reset(initial = false) {
+                this.x = Math.random() * canvas.width;
+                this.y = initial ? Math.random() * canvas.height : canvas.height + 30;
+                this.symbol = symbols[Math.floor(Math.random() * symbols.length)];
+                this.size = Math.floor(Math.random() * 13) + 13;
+                this.speedY = -(Math.random() * 0.4 + 0.15);
+                this.speedX = (Math.random() - 0.5) * 0.25;
+                this.opacity = Math.random() * 0.14 + 0.04;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.006;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.rotation += this.rotationSpeed;
+                if (this.y < -40) this.reset(false);
+            }
+            draw() {
+                const isDark = htmlEl.classList.contains('dark');
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.font = `600 ${this.size}px "JetBrains Mono", monospace`;
+                ctx.fillStyle = isDark
+                    ? `rgba(52, 211, 153, ${this.opacity})`
+                    : `rgba(16, 185, 129, ${this.opacity})`;
+                ctx.textAlign = 'center';
+                ctx.fillText(this.symbol, 0, 0);
+                ctx.restore();
+            }
+        }
+
+        function initParticles() {
+            resizeCanvas();
+            const count = Math.min(Math.floor(window.innerWidth / 48), 28);
+            particles = Array.from({ length: count }, () => new ChemParticle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        window.onload = function() {
+            renderUserProfile();
+            renderChemistryDashboard();
+            initParticles();
+            animateParticles();
+        };
+    </script>
+</body>
+</html>
