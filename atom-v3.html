@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parts of an Atom | SciMath Chemistry Lab</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'spin-slow': 'spin 18s linear infinite',
+                        'spin-reverse-slower': 'spin-reverse 26s linear infinite',
+                        'spin-slowest': 'spin 34s linear infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                        'shimmer': 'shimmer 2.5s linear infinite',
+                        'pulse-soft': 'pulse-soft 2s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        'spin-reverse': {
+                            '0%': { transform: 'rotate(360deg)' },
+                            '100%': { transform: 'rotate(0deg)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' },
+                        },
+                        'pulse-soft': {
+                            '0%, 100%': { opacity: '0.55' },
+                            '50%': { opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.45);
+        }
+
+        .glass-card-inner {
+            background: rgba(30, 41, 59, 0.65);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+        }
+
+        /* Holographic Gold & Emerald Master Badge */
+        .master-badge-glow {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(245, 158, 11, 0.22), rgba(6, 182, 212, 0.18));
+            border: 2px solid rgba(251, 191, 36, 0.65);
+            box-shadow: 0 0 35px rgba(245, 158, 11, 0.28), inset 0 0 20px rgba(16, 185, 129, 0.2);
+        }
+
+        .shimmer-text {
+            background: linear-gradient(90deg, #fde68a 0%, #34d399 35%, #fef3c7 50%, #34d399 65%, #fde68a 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s linear infinite;
+        }
+
+        /* Hide number input arrows for clean custom steppers */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-[#0f172a] to-slate-950">
+
+    <!-- Confetti Celebration Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Left: Back to Chemistry & Module Title -->
+            <div class="flex items-center gap-3 sm:gap-4">
+                <a href="chemistry.html" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700/80 text-xs sm:text-sm font-semibold transition-all shadow-sm">
+                    <i data-lucide="arrow-left" class="w-4 h-4 text-emerald-400"></i>
+                    <span>Back to Chemistry</span>
+                </a>
+
+                <div class="hidden md:flex items-center gap-2.5 pl-2 border-l border-slate-800">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
+                        <i data-lucide="atom" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-sm text-white leading-tight">Parts of an Atom</h1>
+                        <p class="text-[11px] text-emerald-400 font-medium">Chemistry Lab &bull; 15 pts &bull; Passing: 12/15 (80%)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Student Name Badge & Live Score -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <!-- Editable Student Name Chip -->
+                <button type="button" id="edit-name-trigger" title="Click to edit student name" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm font-medium text-slate-200 transition-colors">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="header-student-name" class="max-w-[90px] sm:max-w-[140px] truncate">Student</span>
+                    <i data-lucide="pencil" class="w-3 h-3 text-slate-400"></i>
+                </button>
+
+                <!-- Mini Part Score Pill (hidden on tiny mobile) -->
+                <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/80 font-mono text-[11px] font-semibold text-slate-300">
+                    <span class="text-amber-300">P1: <span id="header-p1-score">0</span>/5</span>
+                    <span class="text-slate-600">|</span>
+                    <span class="text-emerald-300">P2: <span id="header-p2-score">0</span>/10</span>
+                </div>
+
+                <!-- Live Total Score Pill -->
+                <div id="header-score-pill" title="Passing score: 12 out of 15 (80%)" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-800/90 border border-slate-600/70 text-slate-200 font-mono text-xs sm:text-sm font-bold shadow-inner transition-all">
+                    <span id="header-score-icon" class="inline-flex items-center text-slate-400"><i data-lucide="award" class="w-4 h-4"></i></span>
+                    <span>Score: <span id="header-score-val" class="text-white">0</span>/15</span>
+                    <span id="header-pass-chip" class="hidden ml-0.5 px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">Pass</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- Top Control Strip: Mode Switcher + Formula Reference Toggle -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 glass-panel rounded-2xl p-4">
+            <!-- Mode Tabs -->
+            <div class="flex flex-wrap sm:flex-nowrap p-1 rounded-xl bg-slate-900/90 border border-slate-800 gap-1 w-full lg:w-auto">
+                <button type="button" id="tab-part1-btn" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 text-slate-950 shadow-md transition-all whitespace-nowrap">
+                    <i data-lucide="scan-search" class="w-4 h-4"></i>
+                    <span>Part 1: Atom Parts (5 pts)</span>
+                </button>
+                <button type="button" id="tab-quiz-btn" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all whitespace-nowrap">
+                    <i data-lucide="target" class="w-4 h-4"></i>
+                    <span>Part 2: Build Atom (10 pts)</span>
+                </button>
+                <button type="button" id="tab-sandbox-btn" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all whitespace-nowrap">
+                    <i data-lucide="sliders" class="w-4 h-4"></i>
+                    <span>Sandbox</span>
+                </button>
+            </div>
+
+            <!-- Formula Cheat-Sheet Toggle -->
+            <button type="button" id="toggle-formulas-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 text-xs sm:text-sm font-medium text-cyan-300 transition-all">
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+                <span>Atomic Guide &amp; Formulas</span>
+                <i data-lucide="chevron-down" id="formulas-chevron" class="w-4 h-4 transition-transform duration-200"></i>
+            </button>
+        </div>
+
+        <!-- Collapsible Atomic Formulas Reference Card -->
+        <section id="formulas-drawer" class="hidden glass-panel rounded-2xl p-5 border border-cyan-500/25 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="glass-card-inner rounded-xl p-4 space-y-1.5">
+                    <div class="flex items-center gap-2 text-rose-400 font-bold text-sm">
+                        <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+                        Protons (p⁺)
+                    </div>
+                    <p class="font-mono text-xs bg-slate-950/70 px-2.5 py-1.5 rounded-lg text-rose-200 border border-rose-500/20">
+                        Protons = Atomic Number (Z)
+                    </p>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Positively charged (+1) particles in the nucleus. Determines the element's identity.
+                    </p>
+                </div>
+
+                <div class="glass-card-inner rounded-xl p-4 space-y-1.5">
+                    <div class="flex items-center gap-2 text-slate-300 font-bold text-sm">
+                        <span class="w-3 h-3 rounded-full bg-slate-400 inline-block"></span>
+                        Neutrons (n⁰)
+                    </div>
+                    <p class="font-mono text-xs bg-slate-950/70 px-2.5 py-1.5 rounded-lg text-slate-200 border border-slate-500/30">
+                        Neutrons = Mass (A) &minus; Protons (Z)
+                    </p>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Neutral (0 charge) particles in the nucleus that add atomic mass and stabilize the core.
+                    </p>
+                </div>
+
+                <div class="glass-card-inner rounded-xl p-4 space-y-1.5">
+                    <div class="flex items-center gap-2 text-cyan-400 font-bold text-sm">
+                        <span class="w-3 h-3 rounded-full bg-cyan-400 inline-block"></span>
+                        Electrons (e⁻)
+                    </div>
+                    <p class="font-mono text-xs bg-slate-950/70 px-2.5 py-1.5 rounded-lg text-cyan-200 border border-cyan-500/20">
+                        Electrons = Protons &minus; Net Charge
+                    </p>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Negatively charged (&minus;1) particles orbiting in shells (2, 8, 8). Equal to protons when neutral.
+                    </p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-300">
+                <div class="px-3.5 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700/70">
+                    <strong class="text-amber-300">Nucleus:</strong> Dense central core holding protons and neutrons; contains almost all of the atom's mass.
+                </div>
+                <div class="px-3.5 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700/70">
+                    <strong class="text-cyan-300">Electron Shells:</strong> Concentric energy levels (n=1, 2, 3) outside the nucleus holding up to 2, 8, and 8 electrons.
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- MAIN INTERACTIVE LAB GRID (VISUALIZER + PART 1 / PART 2 / SB) -->
+        <!-- ============================================================= -->
+        <div id="active-workspace-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT COLUMN (5 cols): Live Interactive Bohr Atom Visualizer -->
+            <section class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-between space-y-4 relative overflow-hidden">
+                <!-- Subtle radial glow behind atom -->
+                <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(16,185,129,0.08)_0%,_transparent_70%)] pointer-events-none"></div>
+
+                <div class="w-full flex items-center justify-between z-10">
+                    <div>
+                        <span id="visualizer-kicker" class="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-semibold">Part 1 &bull; Reference Model</span>
+                        <h2 id="visualizer-subtitle" class="text-base font-bold text-white">Carbon-12 Atom</h2>
+                    </div>
+                    <div id="visualizer-charge-pill" class="px-2.5 py-1 rounded-lg font-mono text-xs font-semibold bg-emerald-950/70 text-emerald-300 border border-emerald-500/30">
+                        Net Charge: 0
+                    </div>
+                </div>
+
+                <!-- Interactive SVG Bohr Diagram -->
+                <div class="relative w-full max-w-[330px] aspect-square flex items-center justify-center my-1 z-10">
+                    <svg id="bohr-svg" viewBox="0 0 320 320" class="w-full h-full drop-shadow-[0_0_18px_rgba(6,182,212,0.16)]">
+                        <defs>
+                            <radialGradient id="protonGrad" cx="35%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#fda4af" />
+                                <stop offset="45%" stop-color="#f43f5e" />
+                                <stop offset="100%" stop-color="#9f1239" />
+                            </radialGradient>
+                            <radialGradient id="neutronGrad" cx="35%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#e2e8f0" />
+                                <stop offset="50%" stop-color="#64748b" />
+                                <stop offset="100%" stop-color="#334155" />
+                            </radialGradient>
+                            <radialGradient id="electronGrad" cx="35%" cy="35%" r="65%">
+                                <stop offset="0%" stop-color="#ffffff" />
+                                <stop offset="40%" stop-color="#22d3ee" />
+                                <stop offset="100%" stop-color="#0284c7" />
+                            </radialGradient>
+                            <filter id="cyanGlow" x="-50%" y="-50%" width="200%" height="200%">
+                                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                                <feMerge>
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                            <filter id="amberGlow" x="-50%" y="-50%" width="200%" height="200%">
+                                <feGaussianBlur stdDeviation="3" result="blur" />
+                                <feMerge>
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                        </defs>
+
+                        <!-- Electron Orbit Rings (Shells 1, 2, 3) -->
+                        <circle id="orbit-ring-1" cx="160" cy="160" r="62" fill="none" stroke="rgba(34, 211, 238, 0.22)" stroke-width="1.5" stroke-dasharray="4 4" />
+                        <circle id="orbit-ring-2" cx="160" cy="160" r="102" fill="none" stroke="rgba(34, 211, 238, 0.18)" stroke-width="1.5" stroke-dasharray="5 5" />
+                        <circle id="orbit-ring-3" cx="160" cy="160" r="142" fill="none" stroke="rgba(34, 211, 238, 0.14)" stroke-width="1.5" stroke-dasharray="6 6" />
+
+                        <!-- Shell Capacity Labels -->
+                        <text x="160" y="93" text-anchor="middle" fill="rgba(148,163,184,0.45)" font-size="8" font-family="JetBrains Mono">n=1 (max 2)</text>
+                        <text x="160" y="53" text-anchor="middle" fill="rgba(148,163,184,0.45)" font-size="8" font-family="JetBrains Mono">n=2 (max 8)</text>
+                        <text x="160" y="13" text-anchor="middle" fill="rgba(148,163,184,0.45)" font-size="8" font-family="JetBrains Mono">n=3 (max 8)</text>
+
+                        <!-- Nucleus Glow Aura -->
+                        <circle cx="160" cy="160" r="34" fill="rgba(244, 63, 94, 0.08)" />
+
+                        <!-- Dynamic Highlight Layer for Part 1 -->
+                        <g id="bohr-highlight-layer"></g>
+
+                        <!-- Dynamic Particle Groups populated by JS -->
+                        <g id="nucleus-group"></g>
+                        <g id="shell-1-group" class="origin-[160px_160px] animate-spin-slow"></g>
+                        <g id="shell-2-group" class="origin-[160px_160px] animate-spin-reverse-slower"></g>
+                        <g id="shell-3-group" class="origin-[160px_160px] animate-spin-slowest"></g>
+
+                        <!-- Annotation Label Layer (always on top) -->
+                        <g id="bohr-label-layer"></g>
+                    </svg>
+                </div>
+
+                <!-- Live Particle Telemetry & Legend -->
+                <div class="w-full space-y-3 z-10">
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="p-2.5 rounded-xl bg-rose-950/40 border border-rose-500/25">
+                            <div class="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-rose-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Protons
+                            </div>
+                            <div id="vis-p-count" class="font-mono text-lg font-extrabold text-white mt-0.5">6</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-600/40">
+                            <div class="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Neutrons
+                            </div>
+                            <div id="vis-n-count" class="font-mono text-lg font-extrabold text-white mt-0.5">6</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-cyan-950/40 border border-cyan-500/25">
+                            <div class="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-cyan-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Electrons
+                            </div>
+                            <div id="vis-e-count" class="font-mono text-lg font-extrabold text-white mt-0.5">6</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs text-slate-400 px-1 font-mono">
+                        <span id="vis-mass-text">Mass Number: 12</span>
+                        <span id="vis-shells-text">Shells: 2-4-0</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN (7 cols): PART 1, PART 2, OR SANDBOX PANEL -->
+            <section class="lg:col-span-7 glass-panel rounded-3xl p-5 sm:p-7 space-y-6">
+
+                <!-- ========================================== -->
+                <!-- VIEW 0: PART 1 - PARTS OF AN ATOM (5 PTS)  -->
+                <!-- ========================================== -->
+                <div id="part1-view" class="space-y-6">
+                    <!-- Progress Header -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between text-xs sm:text-sm gap-2">
+                            <span class="font-bold text-amber-400 uppercase tracking-wider">
+                                Part 1 &bull; Question <span id="p1-current-num">1</span> of 5
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-amber-950/70 text-amber-300 border border-amber-500/30">
+                                    Score: <span id="p1-score-inline">0</span>/5
+                                </span>
+                                <span id="p1-category-tag" class="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                                    Atomic Structure
+                                </span>
+                            </div>
+                        </div>
+                        <!-- 5-Segment Progress Bar -->
+                        <div id="p1-progress-segments" class="grid grid-cols-5 gap-2 h-2.5">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Question Card -->
+                    <div class="p-5 sm:p-6 rounded-2xl bg-slate-900/90 border border-amber-500/25 space-y-3">
+                        <div class="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-amber-300 bg-amber-950/60 border border-amber-500/30 px-2.5 py-1 rounded-lg">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                            <span id="p1-badge-label">Identify the Structure &bull; 1 Point</span>
+                        </div>
+                        <h3 id="p1-question-text" class="text-lg sm:text-xl font-bold text-white leading-snug">
+                            What is the dense central core of an atom—containing protons and neutrons—called?
+                        </h3>
+                        <p id="p1-question-hint" class="text-xs sm:text-sm text-slate-400">
+                            Select one option below, then click Submit Answer to check your reasoning and highlight the structure on the Bohr model.
+                        </p>
+                    </div>
+
+                    <!-- Multiple Choice Options Container -->
+                    <div id="p1-options-container" class="grid grid-cols-1 gap-3">
+                        <!-- Rendered by JS -->
+                    </div>
+
+                    <!-- Instant Feedback Box (Part 1) -->
+                    <div id="p1-feedback-banner" class="hidden rounded-2xl p-4 sm:p-5 border space-y-2 transition-all">
+                        <div class="flex items-center justify-between">
+                            <div id="p1-feedback-header" class="flex items-center gap-2 font-bold text-base"></div>
+                            <span id="p1-feedback-points-pill" class="px-2.5 py-0.5 rounded-full font-mono text-xs font-bold"></span>
+                        </div>
+                        <p id="p1-feedback-body" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+                    </div>
+
+                    <!-- Action Footer Buttons (Part 1) -->
+                    <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                        <button type="button" id="p1-submit-btn" disabled class="flex-1 py-3.5 px-6 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 disabled:opacity-45 disabled:cursor-not-allowed active:scale-[0.99] text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="check-circle" class="w-5 h-5"></i>
+                            <span>Submit Answer</span>
+                        </button>
+
+                        <button type="button" id="p1-next-btn" class="hidden flex-1 py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2">
+                            <span id="p1-next-btn-label">Next Question</span>
+                            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- VIEW A: PART 2 - 10-POINT BUILD CHALLENGE  -->
+                <!-- ========================================== -->
+                <div id="quiz-view" class="hidden space-y-6">
+                    <!-- Progress Header -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between text-xs sm:text-sm gap-2">
+                            <span class="font-bold text-emerald-400 uppercase tracking-wider">
+                                Part 2 &bull; Question <span id="q-current-num">1</span> of 10
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-950/70 text-emerald-300 border border-emerald-500/30">
+                                    Score: <span id="p2-score-inline">0</span>/10
+                                </span>
+                                <span id="q-category-tag" class="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                                    Neutral Atom
+                                </span>
+                            </div>
+                        </div>
+                        <!-- 10-Segment Progress Bar -->
+                        <div id="progress-segments" class="grid grid-cols-10 gap-1.5 h-2.5">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Periodic Table Element Tile + Prompt -->
+                    <div class="flex flex-col sm:flex-row items-center gap-5 p-4 sm:p-5 rounded-2xl bg-slate-900/90 border border-slate-800">
+                        <!-- Classic Periodic Element Tile -->
+                        <div class="w-32 h-36 shrink-0 rounded-2xl bg-gradient-to-br from-emerald-500/20 via-teal-500/10 to-slate-900 border-2 border-emerald-400/60 p-3 flex flex-col justify-between shadow-lg shadow-emerald-950/50 relative">
+                            <div class="flex items-center justify-between font-mono text-xs font-bold">
+                                <span id="tile-atomic-num" class="text-emerald-300" title="Atomic Number (Z)">6</span>
+                                <span id="tile-charge" class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 text-[11px]" title="Net Charge">0</span>
+                            </div>
+                            <div class="text-center my-auto">
+                                <div id="tile-symbol" class="text-4xl font-extrabold tracking-tight text-white">C</div>
+                                <div id="tile-name" class="text-xs font-semibold text-emerald-200 mt-0.5">Carbon</div>
+                            </div>
+                            <div class="text-center border-t border-emerald-500/20 pt-1">
+                                <span class="text-[10px] text-slate-400 uppercase block leading-none">Mass Number</span>
+                                <span id="tile-mass-num" class="font-mono text-sm font-bold text-white">12</span>
+                            </div>
+                        </div>
+
+                        <!-- Question Prompt Details -->
+                        <div class="space-y-2.5 text-center sm:text-left flex-1">
+                            <h3 id="question-title" class="text-lg sm:text-xl font-bold text-white">
+                                Build a neutral Carbon-12 atom
+                            </h3>
+                            <p id="question-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Use the Atomic Number (<strong class="text-emerald-400">6</strong>), Mass Number (<strong class="text-white">12</strong>), and Net Charge (<strong class="text-cyan-400">0</strong>) to set the exact number of protons, neutrons, and electrons.
+                            </p>
+                            <div class="inline-flex items-center gap-1.5 text-xs text-slate-400 bg-slate-800/70 px-2.5 py-1 rounded-lg">
+                                <i data-lucide="eye" class="w-3.5 h-3.5 text-cyan-400"></i>
+                                <span>Watch the Bohr diagram update as you adjust particles!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Particle Input Controls (Protons, Neutrons, Electrons) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        <!-- Protons Stepper -->
+                        <div id="card-input-p" class="p-4 rounded-2xl bg-slate-900/80 border border-rose-500/30 space-y-2.5 transition-colors">
+                            <div class="flex items-center justify-between">
+                                <label for="input-protons" class="text-xs font-bold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                    Protons (p⁺)
+                                </label>
+                                <span class="text-[11px] font-mono text-slate-400">+1 charge</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <button type="button" onclick="adjustParticle('p', -1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-rose-950/70 active:scale-95 text-white border border-slate-700 flex items-center justify-center font-bold text-lg transition-all" aria-label="Decrease Protons">&minus;</button>
+                                <input type="number" id="input-protons" min="0" max="25" value="0" class="w-full text-center font-mono text-xl font-extrabold bg-slate-950/90 border border-slate-700 rounded-xl py-1.5 text-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+                                <button type="button" onclick="adjustParticle('p', 1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-rose-950/70 active:scale-95 text-white border border-slate-700 flex items-center justify-center font-bold text-lg transition-all" aria-label="Increase Protons">+</button>
+                            </div>
+                        </div>
+
+                        <!-- Neutrons Stepper -->
+                        <div id="card-input-n" class="p-4 rounded-2xl bg-slate-900/80 border border-slate-600/40 space-y-2.5 transition-colors">
+                            <div class="flex items-center justify-between">
+                                <label for="input-neutrons" class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                                    Neutrons (n⁰)
+                                </label>
+                                <span class="text-[11px] font-mono text-slate-400">0 charge</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <button type="button" onclick="adjustParticle('n', -1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white border border-slate-700 flex items-center justify-center font-bold text-lg transition-all" aria-label="Decrease Neutrons">&minus;</button>
+                                <input type="number" id="input-neutrons" min="0" max="30" value="0" class="w-full text-center font-mono text-xl font-extrabold bg-slate-950/90 border border-slate-700 rounded-xl py-1.5 text-white focus:outline-none focus:ring-2 focus:ring-slate-400">
+                                <button type="button" onclick="adjustParticle('n', 1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white border border-slate-700 flex items-center justify-center font-bold text-lg transition-all" aria-label="Increase Neutrons">+</button>
+                            </div>
+                        </div>
+
+                        <!-- Electrons Stepper -->
+                        <div id="card-input-e" class="p-4 rounded-2xl bg-slate-900/80 border border-cyan-500/30 space-y-2.5 transition-colors">
+                            <div class="flex items-center justify-between">
+                                <label for="input-electrons" class="text-xs font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                                    Electrons (e⁻)
+                                </label>
+                                <span class="text-[11px] font-mono text-slate-400">&minus;1 charge</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <button type="button" onclick="adjustParticle('e', -1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-cyan-950/70 active:scale-95 text-white border border-slate-700 flex items-center justify-center font-bold text-lg transition-all" aria-label="Decrease Electrons">&minus;</button>
+                                <input type="number" id="input-electrons" min="0" max="25" value="0" class="w-full text-center font-mono text-xl font-extrabold bg-slate-950/90 border border-slate-700 rounded-xl py-1.5 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                                <button type="button" onclick="adjustParticle('e', 1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-cyan-950/70 active:scale-95 text-white border border-slate-700 flex items-center justify-center font-bold text-lg transition-all" aria-label="Increase Electrons">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Instant Feedback Box (Shown after submitting an answer) -->
+                    <div id="feedback-banner" class="hidden rounded-2xl p-4 sm:p-5 border space-y-2 transition-all">
+                        <div class="flex items-center justify-between">
+                            <div id="feedback-header" class="flex items-center gap-2 font-bold text-base"></div>
+                            <span id="feedback-points-pill" class="px-2.5 py-0.5 rounded-full font-mono text-xs font-bold"></span>
+                        </div>
+                        <div id="feedback-body" class="text-xs sm:text-sm space-y-1 text-slate-200 leading-relaxed"></div>
+                    </div>
+
+                    <!-- Action Footer Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                        <button type="button" id="submit-answer-btn" class="flex-1 py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="check-circle" class="w-5 h-5"></i>
+                            <span>Submit Answer</span>
+                        </button>
+
+                        <button type="button" id="next-question-btn" class="hidden flex-1 py-3.5 px-6 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-cyan-600/25 transition-all flex items-center justify-center gap-2">
+                            <span id="next-btn-label">Next Question</span>
+                            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ========================== -->
+                <!-- VIEW B: ATOM SANDBOX MODE  -->
+                <!-- ========================== -->
+                <div id="sandbox-view" class="hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
+                        <div>
+                            <span class="text-xs font-mono uppercase tracking-wider text-cyan-400 font-semibold">Interactive Exploration</span>
+                            <h3 class="text-xl font-bold text-white">Free Atom Builder Sandbox</h3>
+                        </div>
+                        <button type="button" id="sandbox-random-btn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 self-start sm:self-auto transition-colors">
+                            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                            Random Element
+                        </button>
+                    </div>
+
+                    <!-- Live Identified Element Readout -->
+                    <div class="p-4 rounded-2xl bg-slate-900/90 border border-cyan-500/30 flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5">
+                            <div id="sb-symbol-box" class="w-14 h-14 rounded-xl bg-cyan-950/80 border border-cyan-400/50 flex items-center justify-center font-extrabold text-2xl text-cyan-300">
+                                He
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h4 id="sb-element-name" class="text-lg font-bold text-white">Helium</h4>
+                                    <span id="sb-ion-tag" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-500/30">
+                                        Neutral Atom
+                                    </span>
+                                </div>
+                                <p id="sb-notation" class="text-xs font-mono text-slate-400 mt-0.5">
+                                    Atomic Number (Z) = 2 &bull; Mass Number (A) = 4
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sandbox Sliders -->
+                    <div class="space-y-4">
+                        <!-- Protons Slider -->
+                        <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span class="text-rose-400">Protons (Determines Element)</span>
+                                <span id="sb-val-p" class="font-mono text-white">2</span>
+                            </div>
+                            <input type="range" id="sb-slider-p" min="1" max="18" value="2" class="w-full accent-rose-500 cursor-pointer">
+                        </div>
+
+                        <!-- Neutrons Slider -->
+                        <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span class="text-slate-300">Neutrons (Determines Isotope Mass)</span>
+                                <span id="sb-val-n" class="font-mono text-white">2</span>
+                            </div>
+                            <input type="range" id="sb-slider-n" min="0" max="22" value="2" class="w-full accent-slate-400 cursor-pointer">
+                        </div>
+
+                        <!-- Electrons Slider -->
+                        <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span class="text-cyan-400">Electrons (Determines Net Charge)</span>
+                                <span id="sb-val-e" class="font-mono text-white">2</span>
+                            </div>
+                            <input type="range" id="sb-slider-e" min="0" max="18" value="2" class="w-full accent-cyan-400 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button type="button" id="return-to-part1-btn" class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="scan-search" class="w-4 h-4"></i>
+                            Back to Part 1 (5 pts)
+                        </button>
+                        <button type="button" id="return-to-quiz-btn" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="target" class="w-4 h-4"></i>
+                            Back to Part 2 (10 pts)
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- FINAL COMPLETION & MASTER BADGE SUMMARY SCREEN            -->
+        <!-- ========================================================= -->
+        <section id="results-summary-section" class="hidden glass-panel rounded-3xl p-6 sm:p-10 max-w-4xl mx-auto space-y-8">
+            <div class="text-center space-y-3">
+                <span id="final-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-500/40 text-emerald-300 text-xs font-semibold uppercase tracking-wider">
+                    <span id="final-status-icon" class="inline-flex"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></span>
+                    <span id="final-status-text">Assessment Complete &amp; Synced to SciMath Portal</span>
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white">
+                    <span id="final-heading-prefix">Great Work</span>, <span id="final-student-name" class="text-emerald-400">Student</span>!
+                </h2>
+                <p id="final-rank-subtitle" class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto">
+                    Your chemistry lab telemetry has been recorded.
+                </p>
+            </div>
+
+            <!-- Incomplete Part Notice Banner (Shown if user jumped ahead) -->
+            <div id="incomplete-notice" class="hidden rounded-2xl p-4 bg-amber-950/40 border border-amber-500/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
+                <div class="flex items-center gap-2.5 text-amber-200">
+                    <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-400 shrink-0"></i>
+                    <span id="incomplete-notice-text">You still have unanswered questions in Part 1.</span>
+                </div>
+                <button type="button" id="complete-remaining-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs whitespace-nowrap transition-colors">
+                    Complete Remaining
+                </button>
+            </div>
+
+            <!-- 15/15 ATOMIC MASTER BADGE SHOWCASE (Shown ONLY if totalScore === 15) -->
+            <div id="master-badge-card" class="hidden master-badge-glow rounded-3xl p-6 sm:p-8 text-center space-y-4 relative overflow-hidden animate-float">
+                <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-500 to-emerald-500 p-0.5 shadow-xl shadow-amber-500/30">
+                    <div class="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center">
+                        <i data-lucide="crown" class="w-10 h-10 text-amber-400"></i>
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <div class="text-xs font-mono uppercase tracking-[0.2em] text-amber-300 font-bold">
+                        Passed &bull; Perfect 15/15 Achievement Unlocked
+                    </div>
+                    <h3 class="text-2xl sm:text-3xl font-extrabold shimmer-text">
+                        ATOMIC MASTER BADGE
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto pt-1">
+                        Awarded for 100% precision across Part 1 (Parts of an Atom) and Part 2 (neutral atoms, isotopes, and ions)!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Pass / Not Passed Rank Card (Shown if totalScore < 15) -->
+            <div id="standard-rank-card" class="hidden rounded-2xl p-6 bg-slate-900/90 border border-slate-700/80 text-center space-y-2.5 transition-colors">
+                <div id="standard-rank-icon" class="w-14 h-14 mx-auto rounded-2xl bg-cyan-950 border border-cyan-500/40 flex items-center justify-center text-cyan-400 mb-2">
+                    <i data-lucide="flask-conical" class="w-7 h-7"></i>
+                </div>
+                <div>
+                    <span id="standard-pass-pill" class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-slate-800 border border-slate-600 text-slate-300">
+                        Status
+                    </span>
+                </div>
+                <h3 id="standard-rank-title" class="text-xl font-bold text-white">Rank Earned: Atom Explorer</h3>
+                <p id="standard-rank-desc" class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+                    A minimum score of <strong class="text-emerald-300">12 / 15 (80%)</strong> is required to pass.
+                </p>
+            </div>
+
+            <!-- Score Metrics Grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 text-center">
+                <div class="p-4 rounded-2xl bg-slate-900/80 border border-amber-500/30">
+                    <div class="text-xs text-amber-300 uppercase font-semibold">Part 1: Atom Parts</div>
+                    <div id="final-p1-score-big" class="text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono mt-1">5 / 5</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-900/80 border border-emerald-500/30">
+                    <div class="text-xs text-emerald-300 uppercase font-semibold">Part 2: Build Atom</div>
+                    <div id="final-p2-score-big" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono mt-1">10 / 10</div>
+                </div>
+                <div id="final-score-card" class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <div class="text-xs text-slate-400 uppercase font-semibold">Total Score</div>
+                    <div id="final-score-big" class="text-2xl sm:text-3xl font-extrabold text-white font-mono mt-1">15 / 15</div>
+                    <div id="final-pass-status" class="text-[11px] font-bold text-emerald-400 mt-0.5">PASSED &bull; Pass: 12/15</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                    <div class="text-xs text-slate-400 uppercase font-semibold">Accuracy &amp; Badge</div>
+                    <div id="final-accuracy-big" class="text-xl sm:text-2xl font-extrabold text-cyan-300 font-mono mt-1">100%</div>
+                    <div id="final-badge-big" class="text-xs font-bold text-amber-400 mt-0.5">Atomic Master</div>
+                </div>
+            </div>
+
+            <!-- Question-by-Question Review Breakdown: Part 1 -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h4 class="text-sm font-bold uppercase tracking-wider text-amber-400">Part 1 Review &bull; Parts of an Atom (5 pts)</h4>
+                </div>
+                <div id="p1-breakdown-list" class="grid grid-cols-1 gap-2.5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Question-by-Question Review Breakdown: Part 2 -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h4 class="text-sm font-bold uppercase tracking-wider text-emerald-400">Part 2 Review &bull; Build the Atom (10 pts)</h4>
+                </div>
+                <div id="breakdown-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                <a href="chemistry.html" class="flex-1 py-3.5 px-6 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span>Return to Chemistry</span>
+                </a>
+                <button type="button" id="retry-quiz-btn" class="flex-1 py-3.5 px-6 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm sm:text-base border border-slate-700 transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="rotate-ccw" class="w-5 h-5 text-amber-400"></i>
+                    <span id="retry-quiz-label">Try Again (Reset Both Parts)</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Student Name Edit Modal -->
+    <div id="name-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700/80 rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="user-check" class="w-5 h-5 text-emerald-400"></i>
+                    Student Profile Name
+                </h3>
+                <button type="button" id="close-name-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-400">
+                This name syncs automatically with your Chemistry landing page (<code class="text-emerald-400 font-mono">scimath_user</code>).
+            </p>
+            <form id="modal-name-form" class="space-y-4">
+                <input type="text" id="modal-name-input" maxlength="32" required placeholder="Enter your name..." class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                <div class="flex gap-2.5">
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors">
+                        Save Name
+                    </button>
+                    <button type="button" id="cancel-name-modal" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // ==========================================
+        // 1. PORTAL STORAGE KEYS & STUDENT PROFILE
+        // ==========================================
+        const KEYS = {
+            USER: 'scimath_user',
+            SCIENCE_RESULT: 'science_result'
+        };
+
+        function getStudentName() {
+            const stored = localStorage.getItem(KEYS.USER);
+            return (stored && stored.trim()) ? stored.trim() : 'Student';
+        }
+
+        function syncStudentNameUI() {
+            const name = getStudentName();
+            document.getElementById('header-student-name').textContent = name;
+            document.getElementById('final-student-name').textContent = name;
+        }
+
+        // Name Modal Controls
+        const nameModal = document.getElementById('name-modal');
+        const modalNameInput = document.getElementById('modal-name-input');
+
+        document.getElementById('edit-name-trigger').addEventListener('click', () => {
+            modalNameInput.value = localStorage.getItem(KEYS.USER) || '';
+            nameModal.classList.remove('hidden');
+            nameModal.classList.add('flex');
+            modalNameInput.focus();
+        });
+
+        function closeNameModal() {
+            nameModal.classList.add('hidden');
+            nameModal.classList.remove('flex');
+        }
+
+        document.getElementById('close-name-modal').addEventListener('click', closeNameModal);
+        document.getElementById('cancel-name-modal').addEventListener('click', closeNameModal);
+
+        document.getElementById('modal-name-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = modalNameInput.value.trim();
+            if (val) {
+                localStorage.setItem(KEYS.USER, val);
+                syncStudentNameUI();
+                showToast('Name Updated', `Synced "${val}" with SciMath Portal.`);
+            }
+            closeNameModal();
+        });
+
+        // Toast Helper
+        function showToast(title, message, variant = 'success') {
+            const container = document.getElementById('toast-container');
+            const isWarning = variant === 'warning';
+            const borderClass = isWarning ? 'border-rose-500/40' : 'border-emerald-500/40';
+            const iconName = isWarning ? 'alert-circle' : 'check-circle-2';
+            const iconColor = isWarning ? 'text-rose-400' : 'text-emerald-400';
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-start gap-3 p-3.5 rounded-2xl bg-slate-900/95 border ${borderClass} shadow-xl text-xs text-slate-200 transition-all duration-300 translate-y-3 opacity-0`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-4 h-4 ${iconColor} shrink-0 mt-0.5"></i>
+                <div>
+                    <p class="font-bold text-white">${title}</p>
+                    <p class="text-slate-400 mt-0.5">${message}</p>
+                </div>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons({ root: toast });
+            requestAnimationFrame(() => toast.classList.remove('translate-y-3', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        // ==========================================
+        // 2. BOHR ATOM SVG VISUALIZER ENGINE
+        // ==========================================
+        const ELEMENTS_LOOKUP = [
+            null,
+            { sym: 'H', name: 'Hydrogen' }, { sym: 'He', name: 'Helium' },
+            { sym: 'Li', name: 'Lithium' }, { sym: 'Be', name: 'Beryllium' },
+            { sym: 'B', name: 'Boron' }, { sym: 'C', name: 'Carbon' },
+            { sym: 'N', name: 'Nitrogen' }, { sym: 'O', name: 'Oxygen' },
+            { sym: 'F', name: 'Fluorine' }, { sym: 'Ne', name: 'Neon' },
+            { sym: 'Na', name: 'Sodium' }, { sym: 'Mg', name: 'Magnesium' },
+            { sym: 'Al', name: 'Aluminum' }, { sym: 'Si', name: 'Silicon' },
+            { sym: 'P', name: 'Phosphorus' }, { sym: 'S', name: 'Sulfur' },
+            { sym: 'Cl', name: 'Chlorine' }, { sym: 'Ar', name: 'Argon' },
+            { sym: 'K', name: 'Potassium' }, { sym: 'Ca', name: 'Calcium' }
+        ];
+
+        function clearBohrHighlight() {
+            document.getElementById('bohr-highlight-layer').innerHTML = '';
+            document.getElementById('bohr-label-layer').innerHTML = '';
+            document.getElementById('orbit-ring-1').setAttribute('stroke', 'rgba(34, 211, 238, 0.22)');
+            document.getElementById('orbit-ring-1').setAttribute('stroke-width', '1.5');
+            document.getElementById('orbit-ring-2').setAttribute('stroke', 'rgba(34, 211, 238, 0.18)');
+            document.getElementById('orbit-ring-2').setAttribute('stroke-width', '1.5');
+            document.getElementById('orbit-ring-3').setAttribute('stroke', 'rgba(34, 211, 238, 0.14)');
+            document.getElementById('orbit-ring-3').setAttribute('stroke-width', '1.5');
+        }
+
+        function createSvgEl(tag, attrs) {
+            const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+            return el;
+        }
+
+        function applyPart1Highlight(focusType, revealed) {
+            clearBohrHighlight();
+            const hLayer = document.getElementById('bohr-highlight-layer');
+            const lLayer = document.getElementById('bohr-label-layer');
+
+            if (focusType === 'nucleus') {
+                hLayer.appendChild(createSvgEl('circle', {
+                    cx: 160, cy: 160, r: 30,
+                    fill: revealed ? 'rgba(251, 191, 36, 0.20)' : 'rgba(251, 191, 36, 0.14)',
+                    stroke: '#fbbf24', 'stroke-width': '2.4', 'stroke-dasharray': '5 4',
+                    filter: 'url(#amberGlow)',
+                    class: 'animate-pulse-soft'
+                }));
+                lLayer.appendChild(createSvgEl('line', {
+                    x1: 184, y1: 140, x2: 230, y2: 112,
+                    stroke: '#fbbf24', 'stroke-width': '1.6', 'stroke-dasharray': '3 2'
+                }));
+                lLayer.appendChild(createSvgEl('rect', {
+                    x: 205, y: 88, width: revealed ? 84 : 74, height: 22, rx: 6,
+                    fill: '#0f172a', stroke: '#fbbf24', 'stroke-width': '1.5'
+                }));
+                const txt = createSvgEl('text', {
+                    x: revealed ? 247 : 242, y: 103,
+                    'text-anchor': 'middle', fill: '#fde68a',
+                    'font-size': '11', 'font-weight': '700', 'font-family': 'JetBrains Mono'
+                });
+                txt.textContent = revealed ? 'Nucleus' : 'Region ?';
+                lLayer.appendChild(txt);
+            } else if (focusType === 'shells') {
+                const color = revealed ? '#22d3ee' : '#fbbf24';
+                ['orbit-ring-1', 'orbit-ring-2'].forEach(id => {
+                    const ring = document.getElementById(id);
+                    ring.setAttribute('stroke', color);
+                    ring.setAttribute('stroke-width', '2.4');
+                });
+                lLayer.appendChild(createSvgEl('rect', {
+                    x: 92, y: 274, width: 136, height: 24, rx: 7,
+                    fill: '#0f172a', stroke: color, 'stroke-width': '1.5'
+                }));
+                const txt = createSvgEl('text', {
+                    x: 160, y: 290,
+                    'text-anchor': 'middle', fill: revealed ? '#67e8f9' : '#fde68a',
+                    'font-size': '11', 'font-weight': '700', 'font-family': 'JetBrains Mono'
+                });
+                txt.textContent = revealed ? 'Electron Shells' : 'Paths: ???';
+                lLayer.appendChild(txt);
+            } else if (revealed && (focusType === 'proton' || focusType === 'neutron' || focusType === 'electron')) {
+                const badgeConfig = {
+                    proton: { text: 'Proton (p⁺): +1', stroke: '#fb7185', fill: '#fecdd3', w: 122 },
+                    neutron: { text: 'Neutron (n⁰): 0', stroke: '#cbd5e1', fill: '#f1f5f9', w: 126 },
+                    electron: { text: 'Electron (e⁻): −1', stroke: '#22d3ee', fill: '#a5f3fc', w: 132 }
+                }[focusType];
+
+                if (focusType === 'proton' || focusType === 'neutron') {
+                    hLayer.appendChild(createSvgEl('circle', {
+                        cx: 160, cy: 160, r: 28,
+                        fill: 'none', stroke: badgeConfig.stroke,
+                        'stroke-width': '2.2', 'stroke-dasharray': '4 3',
+                        class: 'animate-pulse-soft'
+                    }));
+                } else {
+                    ['orbit-ring-1', 'orbit-ring-2'].forEach(id => {
+                        const ring = document.getElementById(id);
+                        ring.setAttribute('stroke', '#22d3ee');
+                        ring.setAttribute('stroke-width', '2.2');
+                    });
+                }
+
+                lLayer.appendChild(createSvgEl('rect', {
+                    x: 160 - badgeConfig.w / 2, y: 274, width: badgeConfig.w, height: 24, rx: 7,
+                    fill: '#0f172a', stroke: badgeConfig.stroke, 'stroke-width': '1.5'
+                }));
+                const txt = createSvgEl('text', {
+                    x: 160, y: 290,
+                    'text-anchor': 'middle', fill: badgeConfig.fill,
+                    'font-size': '11', 'font-weight': '700', 'font-family': 'JetBrains Mono'
+                });
+                txt.textContent = badgeConfig.text;
+                lLayer.appendChild(txt);
+            }
+        }
+
+        function renderBohrAtom(protons, neutrons, electrons) {
+            const p = Math.max(0, Math.min(25, parseInt(protons, 10) || 0));
+            const n = Math.max(0, Math.min(30, parseInt(neutrons, 10) || 0));
+            const e = Math.max(0, Math.min(25, parseInt(electrons, 10) || 0));
+
+            // Update telemetry readouts
+            document.getElementById('vis-p-count').textContent = p;
+            document.getElementById('vis-n-count').textContent = n;
+            document.getElementById('vis-e-count').textContent = e;
+            document.getElementById('vis-mass-text').textContent = `Mass Number: ${p + n}`;
+
+            const charge = p - e;
+            const chargeStr = charge > 0 ? `+${charge}` : `${charge}`;
+            const chargePill = document.getElementById('visualizer-charge-pill');
+            chargePill.textContent = `Net Charge: ${chargeStr}`;
+            if (charge > 0) {
+                chargePill.className = 'px-2.5 py-1 rounded-lg font-mono text-xs font-semibold bg-rose-950/80 text-rose-300 border border-rose-500/40';
+            } else if (charge < 0) {
+                chargePill.className = 'px-2.5 py-1 rounded-lg font-mono text-xs font-semibold bg-cyan-950/80 text-cyan-300 border border-cyan-500/40';
+            } else {
+                chargePill.className = 'px-2.5 py-1 rounded-lg font-mono text-xs font-semibold bg-emerald-950/70 text-emerald-300 border border-emerald-500/30';
+            }
+
+            // 1. Render Nucleus Cluster (Interleaved Protons & Neutrons in Golden Spiral)
+            const nucleusGroup = document.getElementById('nucleus-group');
+            nucleusGroup.innerHTML = '';
+
+            const nucleons = [];
+            const maxLen = Math.max(p, n);
+            for (let i = 0; i < maxLen; i++) {
+                if (i < p) nucleons.push('p');
+                if (i < n) nucleons.push('n');
+            }
+
+            const totalNucleons = nucleons.length;
+            const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+            const scaleRadius = totalNucleons <= 4 ? 5.5 : (totalNucleons <= 16 ? 4.6 : 3.7);
+            const particleRadius = totalNucleons <= 12 ? 6.2 : 5.0;
+
+            nucleons.forEach((type, idx) => {
+                const r = idx === 0 ? 0 : scaleRadius * Math.sqrt(idx);
+                const theta = idx * goldenAngle;
+                const cx = 160 + r * Math.cos(theta);
+                const cy = 160 + r * Math.sin(theta);
+
+                const circle = createSvgEl('circle', {
+                    cx: cx.toFixed(1),
+                    cy: cy.toFixed(1),
+                    r: particleRadius,
+                    fill: type === 'p' ? 'url(#protonGrad)' : 'url(#neutronGrad)',
+                    stroke: '#0f172a',
+                    'stroke-width': '0.8'
+                });
+                nucleusGroup.appendChild(circle);
+            });
+
+            // 2. Distribute Electrons into Shells (2, 8, 8, remainder)
+            const s1 = Math.min(e, 2);
+            const s2 = Math.min(Math.max(e - 2, 0), 8);
+            const s3 = Math.max(e - 10, 0);
+
+            document.getElementById('vis-shells-text').textContent = `Shells: ${s1}-${s2}-${s3}`;
+
+            drawElectronShell('shell-1-group', s1, 62);
+            drawElectronShell('shell-2-group', s2, 102);
+            drawElectronShell('shell-3-group', s3, 142);
+        }
+
+        function drawElectronShell(groupId, count, radius) {
+            const group = document.getElementById(groupId);
+            group.innerHTML = '';
+            if (count <= 0) return;
+
+            for (let i = 0; i < count; i++) {
+                const angle = (2 * Math.PI * i) / count - Math.PI / 2;
+                const cx = 160 + radius * Math.cos(angle);
+                const cy = 160 + radius * Math.sin(angle);
+
+                const el = createSvgEl('circle', {
+                    cx: cx.toFixed(1),
+                    cy: cy.toFixed(1),
+                    r: '5.2',
+                    fill: 'url(#electronGrad)',
+                    filter: 'url(#cyanGlow)'
+                });
+                group.appendChild(el);
+            }
+        }
+
+        // ==========================================
+        // 3. CURRICULUM DATA: PART 1 (5) & PART 2 (10)
+        // ==========================================
+        const PART1_QUESTIONS = [
+            {
+                id: 'p1-q1',
+                category: 'Atomic Center',
+                badge: 'Identify the Region • 1 Point',
+                focus: 'nucleus',
+                question: 'Look at the highlighted center of the Carbon-12 atom. What is this dense central core—containing protons and neutrons—called?',
+                hint: 'Notice how almost all of the atom’s mass is packed tightly into this region.',
+                options: ['Electron cloud', 'Nucleus', 'Valence shell', 'Mass number'],
+                correctIndex: 1,
+                explanation: 'The nucleus is the dense, positively charged center of an atom. It houses protons and neutrons and holds nearly all of the atom’s mass.'
+            },
+            {
+                id: 'p1-q2',
+                category: 'Subatomic Charge',
+                badge: 'Subatomic Particle • 1 Point',
+                focus: 'proton',
+                question: 'Which subatomic particle carries a positive (+1) charge and determines the identity of an element?',
+                hint: 'Its count is always equal to the element’s Atomic Number (Z).',
+                options: ['Electron (e⁻)', 'Neutron (n⁰)', 'Proton (p⁺)', 'Shell (n)'],
+                correctIndex: 2,
+                explanation: 'Protons sit inside the nucleus with a +1 charge. Changing the number of protons changes the element itself (e.g., 6 protons is always Carbon).'
+            },
+            {
+                id: 'p1-q3',
+                category: 'Nuclear Stability',
+                badge: 'Subatomic Particle • 1 Point',
+                focus: 'neutron',
+                question: 'Which subatomic particle sits inside the nucleus, carries NO electric charge (0), and adds mass to stabilize the core?',
+                hint: 'Changing this particle’s count creates different isotopes of the same element.',
+                options: ['Neutron (n⁰)', 'Proton (p⁺)', 'Electron (e⁻)', 'Cation'],
+                correctIndex: 0,
+                explanation: 'Neutrons are electrically neutral (0 charge) particles in the nucleus. You calculate them with: Mass Number (A) − Atomic Number (Z).'
+            },
+            {
+                id: 'p1-q4',
+                category: 'Outer Atom',
+                badge: 'Subatomic Particle • 1 Point',
+                focus: 'electron',
+                question: 'Which tiny, negatively charged (−1) subatomic particle moves rapidly outside the nucleus?',
+                hint: 'Gaining or losing this particle turns a neutral atom into a charged ion.',
+                options: ['Proton (p⁺)', 'Neutron (n⁰)', 'Nucleon', 'Electron (e⁻)'],
+                correctIndex: 3,
+                explanation: 'Electrons carry a −1 charge and orbit outside the nucleus. In a neutral atom, the number of electrons equals the number of protons.'
+            },
+            {
+                id: 'p1-q5',
+                category: 'Bohr Model',
+                badge: 'Identify the Structure • 1 Point',
+                focus: 'shells',
+                question: 'In the highlighted Bohr diagram rings (labeled n=1, n=2, n=3), what are the concentric paths around the nucleus that hold up to 2, 8, and 8 electrons called?',
+                hint: 'These layers organize electrons by energy outside the nucleus.',
+                options: ['Isotopes', 'Electron shells (energy levels)', 'Atomic nuclei', 'Neutron cores'],
+                correctIndex: 1,
+                explanation: 'Electron shells (energy levels) surround the nucleus. For the first 20 elements, the shells fill in order with capacities of 2 (n=1), 8 (n=2), and 8 (n=3).'
+            }
+        ];
+
+        const QUIZ_QUESTIONS = [
+            {
+                symbol: 'H',
+                name: 'Hydrogen',
+                atomicNumber: 1,
+                massNumber: 1,
+                charge: 0,
+                category: 'Neutral Atom (Lightest)',
+                title: 'Build a neutral Hydrogen-1 atom',
+                desc: 'Hydrogen is the simplest element with Atomic Number 1, Mass Number 1, and Net Charge 0.',
+                p: 1, n: 0, e: 1
+            },
+            {
+                symbol: 'He',
+                name: 'Helium',
+                atomicNumber: 2,
+                massNumber: 4,
+                charge: 0,
+                category: 'Neutral Noble Gas',
+                title: 'Build a neutral Helium-4 atom',
+                desc: 'Helium has Atomic Number 2 and Mass Number 4. Determine its protons, neutrons, and electrons.',
+                p: 2, n: 2, e: 2
+            },
+            {
+                symbol: 'C',
+                name: 'Carbon',
+                atomicNumber: 6,
+                massNumber: 12,
+                charge: 0,
+                category: 'Neutral Atom (Organic Basis)',
+                title: 'Build a neutral Carbon-12 atom',
+                desc: 'Carbon-12 is the foundation of organic chemistry (Z = 6, Mass = 12, Charge = 0).',
+                p: 6, n: 6, e: 6
+            },
+            {
+                symbol: 'N',
+                name: 'Nitrogen',
+                atomicNumber: 7,
+                massNumber: 14,
+                charge: 0,
+                category: 'Neutral Atom',
+                title: 'Build a neutral Nitrogen-14 atom',
+                desc: 'Nitrogen makes up 78% of Earth’s atmosphere. Calculate its subatomic particles (Z = 7, A = 14).',
+                p: 7, n: 7, e: 7
+            },
+            {
+                symbol: 'O',
+                name: 'Oxygen',
+                atomicNumber: 8,
+                massNumber: 16,
+                charge: 0,
+                category: 'Neutral Atom',
+                title: 'Build a neutral Oxygen-16 atom',
+                desc: 'Oxygen has Atomic Number 8 and Mass Number 16. Set the protons, neutrons, and electrons.',
+                p: 8, n: 8, e: 8
+            },
+            {
+                symbol: 'Ne',
+                name: 'Neon',
+                atomicNumber: 10,
+                massNumber: 20,
+                charge: 0,
+                category: 'Neutral Noble Gas',
+                title: 'Build a neutral Neon-20 atom',
+                desc: 'Neon has a full second electron shell! Use Z = 10 and Mass Number = 20.',
+                p: 10, n: 10, e: 10
+            },
+            {
+                symbol: 'Na',
+                name: 'Sodium',
+                atomicNumber: 11,
+                massNumber: 23,
+                charge: 0,
+                category: 'Neutral Alkali Metal',
+                title: 'Build a neutral Sodium-23 atom',
+                desc: 'Careful with the neutron count! Sodium has Atomic Number 11 and Mass Number 23.',
+                p: 11, n: 12, e: 11
+            },
+            {
+                symbol: 'C',
+                name: 'Carbon-14',
+                atomicNumber: 6,
+                massNumber: 14,
+                charge: 0,
+                category: 'Radioactive Isotope',
+                title: 'Build a Carbon-14 Isotope',
+                desc: 'Isotopes have the same protons but different neutrons! Carbon-14 has Z = 6 and Mass Number = 14.',
+                p: 6, n: 8, e: 6
+            },
+            {
+                symbol: 'Na⁺',
+                name: 'Sodium Ion',
+                atomicNumber: 11,
+                massNumber: 23,
+                charge: 1,
+                category: 'Positive Cation (+1)',
+                title: 'Build a Sodium Cation (Na⁺)',
+                desc: 'This Sodium atom lost 1 electron, giving it a +1 net charge (Z = 11, Mass = 23, Charge = +1).',
+                p: 11, n: 12, e: 10
+            },
+            {
+                symbol: 'Cl⁻',
+                name: 'Chloride Ion',
+                atomicNumber: 17,
+                massNumber: 35,
+                charge: -1,
+                category: 'Negative Anion (−1)',
+                title: 'Build a Chloride Anion (Cl⁻)',
+                desc: 'Final Challenge! Chlorine gained 1 electron for a −1 charge (Z = 17, Mass = 35, Charge = −1).',
+                p: 17, n: 18, e: 18
+            }
+        ];
+
+        // ==========================================
+        // 4. SHARED STATE & SCORE SYNC
+        // ==========================================
+        let part1Idx = 0;
+        let part1Score = 0;
+        let part1SelectedOption = null;
+        let part1History = []; // { qIndex, question, category, selectedText, correctText, correct }
+
+        let currentIdx = 0;
+        let score = 0; // Part 2 score (0-10)
+        let questionAnswered = false;
+        let resultsHistory = []; // Part 2 history
+
+        const PART1_TOTAL = PART1_QUESTIONS.length; // 5
+        const PART2_TOTAL = QUIZ_QUESTIONS.length;  // 10
+        const TOTAL_POINTS = PART1_TOTAL + PART2_TOTAL; // 15
+        const PASSING_SCORE = 12; // 12/15 (80%) required to pass
+        const PASSING_PERCENT = Math.round((PASSING_SCORE / TOTAL_POINTS) * 100); // 80
+
+        function updateHeaderScores() {
+            const totalScore = part1Score + score;
+            const isPassed = totalScore >= PASSING_SCORE;
+
+            document.getElementById('header-p1-score').textContent = part1Score;
+            document.getElementById('header-p2-score').textContent = score;
+            document.getElementById('header-score-val').textContent = totalScore;
+            document.getElementById('p1-score-inline').textContent = part1Score;
+            document.getElementById('p2-score-inline').textContent = score;
+
+            const pill = document.getElementById('header-score-pill');
+            const icon = document.getElementById('header-score-icon');
+            const passChip = document.getElementById('header-pass-chip');
+
+            if (isPassed) {
+                pill.className = 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-950/90 border border-emerald-400/60 text-emerald-300 font-mono text-xs sm:text-sm font-bold shadow-[0_0_14px_rgba(16,185,129,0.28)] transition-all';
+                icon.className = 'inline-flex items-center text-emerald-400';
+                passChip.classList.remove('hidden');
+            } else {
+                pill.className = 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-800/90 border border-slate-600/70 text-slate-200 font-mono text-xs sm:text-sm font-bold shadow-inner transition-all';
+                icon.className = 'inline-flex items-center text-slate-400';
+                passChip.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // 5. PART 1 LOGIC (5 POINTS)
+        // ==========================================
+        const p1OptionsContainer = document.getElementById('p1-options-container');
+        const p1SubmitBtn = document.getElementById('p1-submit-btn');
+        const p1NextBtn = document.getElementById('p1-next-btn');
+
+        function renderPart1Progress() {
+            const container = document.getElementById('p1-progress-segments');
+            container.innerHTML = '';
+            for (let i = 0; i < PART1_TOTAL; i++) {
+                const seg = document.createElement('div');
+                const record = part1History.find(r => r.qIndex === i);
+                let colorClass = 'bg-slate-800';
+                if (record) {
+                    colorClass = record.correct
+                        ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]'
+                        : 'bg-rose-500';
+                } else if (i === part1Idx) {
+                    colorClass = 'bg-amber-400 animate-pulse';
+                }
+                seg.className = `h-full rounded-full transition-all duration-300 ${colorClass}`;
+                container.appendChild(seg);
+            }
+        }
+
+        function renderPart1Options(q, existingRecord) {
+            p1OptionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.idx = idx;
+
+                let baseClass = 'w-full text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 group ';
+                let badgeClass = 'w-8 h-8 rounded-lg font-mono font-bold text-xs flex items-center justify-center shrink-0 border ';
+                let rightIcon = '';
+
+                if (existingRecord) {
+                    btn.disabled = true;
+                    const isCorrectOpt = idx === q.correctIndex;
+                    const isSelectedOpt = idx === existingRecord.selectedIndex;
+                    if (isCorrectOpt) {
+                        baseClass += 'bg-emerald-950/50 border-emerald-500/80 text-white';
+                        badgeClass += 'bg-emerald-500/20 border-emerald-400 text-emerald-300';
+                        rightIcon = '<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0"></i>';
+                    } else if (isSelectedOpt && !existingRecord.correct) {
+                        baseClass += 'bg-rose-950/45 border-rose-500/80 text-slate-200';
+                        badgeClass += 'bg-rose-500/20 border-rose-400 text-rose-300';
+                        rightIcon = '<i data-lucide="x-circle" class="w-5 h-5 text-rose-400 shrink-0"></i>';
+                    } else {
+                        baseClass += 'bg-slate-900/50 border-slate-800 text-slate-500 opacity-75';
+                        badgeClass += 'bg-slate-800 border-slate-700 text-slate-500';
+                    }
+                } else {
+                    const isSelected = part1SelectedOption === idx;
+                    if (isSelected) {
+                        baseClass += 'bg-amber-950/45 border-amber-400 text-white shadow-md shadow-amber-500/10';
+                        badgeClass += 'bg-amber-500 border-amber-400 text-slate-950';
+                    } else {
+                        baseClass += 'bg-slate-900/75 border-slate-700/80 text-slate-200 hover:bg-slate-800/90 hover:border-amber-500/50';
+                        badgeClass += 'bg-slate-800 border-slate-600 text-slate-300 group-hover:border-amber-400/70 group-hover:text-amber-300';
+                    }
+                }
+
+                btn.className = baseClass;
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3.5">
+                        <span class="${badgeClass}">${letters[idx]}</span>
+                        <span class="font-semibold text-sm sm:text-base">${optText}</span>
+                    </div>
+                    ${rightIcon}
+                `;
+
+                if (!existingRecord) {
+                    btn.addEventListener('click', () => {
+                        part1SelectedOption = idx;
+                        p1SubmitBtn.disabled = false;
+                        renderPart1Options(q, null);
+                    });
+                }
+
+                p1OptionsContainer.appendChild(btn);
+            });
+
+            lucide.createIcons({ root: p1OptionsContainer });
+        }
+
+        function showPart1Feedback(q, record) {
+            const banner = document.getElementById('p1-feedback-banner');
+            const header = document.getElementById('p1-feedback-header');
+            const pill = document.getElementById('p1-feedback-points-pill');
+            const body = document.getElementById('p1-feedback-body');
+
+            banner.classList.remove('hidden');
+            if (record.correct) {
+                banner.className = 'rounded-2xl p-4 sm:p-5 border border-emerald-500/50 bg-emerald-950/45 space-y-2';
+                header.innerHTML = `<i data-lucide="sparkles" class="w-5 h-5 text-emerald-400"></i> <span class="text-emerald-300">Correct!</span>`;
+                pill.textContent = '+1 Point';
+                pill.className = 'px-2.5 py-0.5 rounded-full font-mono text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+            } else {
+                banner.className = 'rounded-2xl p-4 sm:p-5 border border-rose-500/50 bg-rose-950/40 space-y-2';
+                header.innerHTML = `<i data-lucide="alert-circle" class="w-5 h-5 text-rose-400"></i> <span class="text-rose-300">Not Quite &mdash; Answer: ${q.options[q.correctIndex]}</span>`;
+                pill.textContent = '0 Points';
+                pill.className = 'px-2.5 py-0.5 rounded-full font-mono text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+            }
+            body.textContent = q.explanation;
+            lucide.createIcons({ root: banner });
+        }
+
+        function loadPart1Question(index) {
+            part1Idx = index;
+            const q = PART1_QUESTIONS[index];
+            const existingRecord = part1History.find(r => r.qIndex === index) || null;
+            part1SelectedOption = existingRecord ? existingRecord.selectedIndex : null;
+
+            document.getElementById('p1-current-num').textContent = index + 1;
+            document.getElementById('p1-category-tag').textContent = q.category;
+            document.getElementById('p1-badge-label').textContent = q.badge;
+            document.getElementById('p1-question-text').textContent = q.question;
+            document.getElementById('p1-question-hint').textContent = q.hint;
+
+            renderPart1Progress();
+            renderPart1Options(q, existingRecord);
+
+            document.getElementById('visualizer-kicker').textContent = 'Part 1 • Reference Model';
+            document.getElementById('visualizer-kicker').className = 'text-[11px] font-mono uppercase tracking-wider text-amber-400 font-semibold';
+            document.getElementById('visualizer-subtitle').textContent = 'Carbon-12 Atom';
+            renderBohrAtom(6, 6, 6);
+            applyPart1Highlight(q.focus, Boolean(existingRecord));
+
+            if (existingRecord) {
+                showPart1Feedback(q, existingRecord);
+                p1SubmitBtn.classList.add('hidden');
+                p1NextBtn.classList.remove('hidden');
+                updatePart1NextLabel();
+            } else {
+                document.getElementById('p1-feedback-banner').classList.add('hidden');
+                p1SubmitBtn.classList.remove('hidden');
+                p1SubmitBtn.disabled = true;
+                p1NextBtn.classList.add('hidden');
+            }
+        }
+
+        function updatePart1NextLabel() {
+            const label = document.getElementById('p1-next-btn-label');
+            if (part1Idx < PART1_TOTAL - 1) {
+                label.textContent = 'Next Question';
+            } else if (resultsHistory.length >= PART2_TOTAL) {
+                label.textContent = 'Finish & View Final Score';
+            } else {
+                label.textContent = 'Continue to Part 2: Build Atom (10 pts)';
+            }
+        }
+
+        p1SubmitBtn.addEventListener('click', () => {
+            if (part1SelectedOption === null) return;
+            const q = PART1_QUESTIONS[part1Idx];
+            if (part1History.some(r => r.qIndex === part1Idx)) return;
+
+            const isCorrect = part1SelectedOption === q.correctIndex;
+            if (isCorrect) {
+                part1Score++;
+                updateHeaderScores();
+            }
+
+            const record = {
+                qIndex: part1Idx,
+                category: q.category,
+                question: q.question,
+                selectedIndex: part1SelectedOption,
+                selectedText: q.options[part1SelectedOption],
+                correctText: q.options[q.correctIndex],
+                correct: isCorrect
+            };
+            part1History.push(record);
+
+            renderPart1Progress();
+            renderPart1Options(q, record);
+            applyPart1Highlight(q.focus, true);
+            showPart1Feedback(q, record);
+
+            p1SubmitBtn.classList.add('hidden');
+            p1NextBtn.classList.remove('hidden');
+            updatePart1NextLabel();
+        });
+
+        p1NextBtn.addEventListener('click', () => {
+            if (part1Idx < PART1_TOTAL - 1) {
+                loadPart1Question(part1Idx + 1);
+            } else if (resultsHistory.length >= PART2_TOTAL) {
+                completeAssessment();
+            } else {
+                showToast('Part 1 Complete!', `You scored ${part1Score}/5. Moving on to Part 2 (10 pts).`);
+                switchMode('quiz');
+            }
+        });
+
+        // ==========================================
+        // 6. PART 2 LOGIC (10 POINTS BUILD CHALLENGE)
+        // ==========================================
+        const inputP = document.getElementById('input-protons');
+        const inputN = document.getElementById('input-neutrons');
+        const inputE = document.getElementById('input-electrons');
+
+        function renderProgressSegments() {
+            const container = document.getElementById('progress-segments');
+            container.innerHTML = '';
+            for (let i = 0; i < QUIZ_QUESTIONS.length; i++) {
+                const seg = document.createElement('div');
+                const record = resultsHistory.find(r => r.qIndex === i);
+                let colorClass = 'bg-slate-800';
+                if (record) {
+                    colorClass = record.correct ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-rose-500';
+                } else if (i === currentIdx) {
+                    colorClass = 'bg-cyan-400 animate-pulse';
+                }
+                seg.className = `h-full rounded-full transition-all duration-300 ${colorClass}`;
+                container.appendChild(seg);
+            }
+        }
+
+        function loadQuestion(index) {
+            currentIdx = index;
+            const q = QUIZ_QUESTIONS[index];
+            const existingRecord = resultsHistory.find(r => r.qIndex === index) || null;
+            questionAnswered = Boolean(existingRecord);
+
+            document.getElementById('q-current-num').textContent = index + 1;
+            document.getElementById('q-category-tag').textContent = q.category;
+
+            // Populate Periodic Tile
+            document.getElementById('tile-atomic-num').textContent = q.atomicNumber;
+            const chargeDisplay = q.charge > 0 ? `+${q.charge}` : (q.charge < 0 ? `${q.charge}` : '0');
+            document.getElementById('tile-charge').textContent = chargeDisplay;
+            document.getElementById('tile-symbol').textContent = q.symbol;
+            document.getElementById('tile-name').textContent = q.name;
+            document.getElementById('tile-mass-num').textContent = q.massNumber;
+
+            document.getElementById('question-title').textContent = q.title;
+            document.getElementById('question-desc').textContent = q.desc;
+
+            clearBohrHighlight();
+            document.getElementById('visualizer-kicker').textContent = 'Part 2 • Live Bohr Model';
+            document.getElementById('visualizer-kicker').className = 'text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-semibold';
+            document.getElementById('visualizer-subtitle').textContent = `Building: ${q.name}`;
+
+            if (existingRecord) {
+                inputP.value = existingRecord.userP;
+                inputN.value = existingRecord.userN;
+                inputE.value = existingRecord.userE;
+                inputP.disabled = true;
+                inputN.disabled = true;
+                inputE.disabled = true;
+                showPart2Feedback(q, existingRecord.userP, existingRecord.userN, existingRecord.userE);
+                document.getElementById('submit-answer-btn').classList.add('hidden');
+                const nextBtn = document.getElementById('next-question-btn');
+                nextBtn.classList.remove('hidden');
+                document.getElementById('next-btn-label').textContent =
+                    currentIdx === QUIZ_QUESTIONS.length - 1 ? 'Finish & View Final Score' : 'Next Question';
+                renderBohrAtom(q.p, q.n, q.e);
+            } else {
+                // Reset inputs to 0 so student actively builds the atom
+                inputP.value = 0;
+                inputN.value = 0;
+                inputE.value = 0;
+                inputP.disabled = false;
+                inputN.disabled = false;
+                inputE.disabled = false;
+
+                document.getElementById('card-input-p').className = 'p-4 rounded-2xl bg-slate-900/80 border border-rose-500/30 space-y-2.5 transition-colors';
+                document.getElementById('card-input-n').className = 'p-4 rounded-2xl bg-slate-900/80 border border-slate-600/40 space-y-2.5 transition-colors';
+                document.getElementById('card-input-e').className = 'p-4 rounded-2xl bg-slate-900/80 border border-cyan-500/30 space-y-2.5 transition-colors';
+
+                document.getElementById('feedback-banner').classList.add('hidden');
+                document.getElementById('submit-answer-btn').classList.remove('hidden');
+                document.getElementById('next-question-btn').classList.add('hidden');
+                renderBohrAtom(0, 0, 0);
+            }
+
+            renderProgressSegments();
+        }
+
+        function showPart2Feedback(q, userP, userN, userE) {
+            const isPCorrect = userP === q.p;
+            const isNCorrect = userN === q.n;
+            const isECorrect = userE === q.e;
+            const allCorrect = isPCorrect && isNCorrect && isECorrect;
+
+            document.getElementById('card-input-p').className = `p-4 rounded-2xl bg-slate-900/90 border-2 space-y-2.5 ${isPCorrect ? 'border-emerald-500/80' : 'border-rose-500/90'}`;
+            document.getElementById('card-input-n').className = `p-4 rounded-2xl bg-slate-900/90 border-2 space-y-2.5 ${isNCorrect ? 'border-emerald-500/80' : 'border-rose-500/90'}`;
+            document.getElementById('card-input-e').className = `p-4 rounded-2xl bg-slate-900/90 border-2 space-y-2.5 ${isECorrect ? 'border-emerald-500/80' : 'border-rose-500/90'}`;
+
+            const banner = document.getElementById('feedback-banner');
+            const header = document.getElementById('feedback-header');
+            const pill = document.getElementById('feedback-points-pill');
+            const body = document.getElementById('feedback-body');
+
+            banner.classList.remove('hidden');
+
+            if (allCorrect) {
+                banner.className = 'rounded-2xl p-4 sm:p-5 border border-emerald-500/50 bg-emerald-950/45 space-y-2';
+                header.innerHTML = `<i data-lucide="sparkles" class="w-5 h-5 text-emerald-400"></i> <span class="text-emerald-300">Exact Match! Well Done!</span>`;
+                pill.textContent = '+1 Point';
+                pill.className = 'px-2.5 py-0.5 rounded-full font-mono text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                body.innerHTML = `
+                    <p>You accurately constructed <strong>${q.name}</strong>: <span class="font-mono text-emerald-300">${q.p} Protons, ${q.n} Neutrons, ${q.e} Electrons</span>.</p>
+                `;
+            } else {
+                banner.className = 'rounded-2xl p-4 sm:p-5 border border-rose-500/50 bg-rose-950/40 space-y-2';
+                header.innerHTML = `<i data-lucide="alert-circle" class="w-5 h-5 text-rose-400"></i> <span class="text-rose-300">Not Quite &mdash; Review the Atomic Formulas</span>`;
+                pill.textContent = '0 Points';
+                pill.className = 'px-2.5 py-0.5 rounded-full font-mono text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+
+                const explanations = [];
+                if (!isPCorrect) {
+                    explanations.push(`&bull; <strong>Protons:</strong> Equal to Atomic Number (${q.atomicNumber}), so <strong>${q.p}</strong> (you entered ${userP}).`);
+                }
+                if (!isNCorrect) {
+                    explanations.push(`&bull; <strong>Neutrons:</strong> Mass Number (${q.massNumber}) &minus; Protons (${q.p}) = <strong>${q.n}</strong> (you entered ${userN}).`);
+                }
+                if (!isECorrect) {
+                    const chargeNote = q.charge === 0
+                        ? `neutral charge (0) means Electrons = Protons = <strong>${q.e}</strong>`
+                        : `Protons (${q.p}) &minus; Charge (${q.charge > 0 ? '+' + q.charge : q.charge}) = <strong>${q.e}</strong>`;
+                    explanations.push(`&bull; <strong>Electrons:</strong> ${chargeNote} (you entered ${userE}).`);
+                }
+                body.innerHTML = explanations.map(line => `<p>${line}</p>`).join('');
+            }
+            lucide.createIcons({ root: banner });
+        }
+
+        // Global stepper adjustment handler
+        window.adjustParticle = function(type, delta) {
+            if (questionAnswered) return;
+            const targetInput = type === 'p' ? inputP : (type === 'n' ? inputN : inputE);
+            const maxVal = type === 'n' ? 30 : 25;
+            let current = parseInt(targetInput.value, 10) || 0;
+            current = Math.max(0, Math.min(maxVal, current + delta));
+            targetInput.value = current;
+            syncInputsToVisualizer();
+        };
+
+        function syncInputsToVisualizer() {
+            renderBohrAtom(inputP.value, inputN.value, inputE.value);
+        }
+
+        [inputP, inputN, inputE].forEach(inp => {
+            inp.addEventListener('input', syncInputsToVisualizer);
+        });
+
+        // Validate & Submit Answer (Part 2)
+        document.getElementById('submit-answer-btn').addEventListener('click', () => {
+            if (questionAnswered) return;
+            questionAnswered = true;
+
+            const q = QUIZ_QUESTIONS[currentIdx];
+            const userP = parseInt(inputP.value, 10) || 0;
+            const userN = parseInt(inputN.value, 10) || 0;
+            const userE = parseInt(inputE.value, 10) || 0;
+
+            const allCorrect = (userP === q.p) && (userN === q.n) && (userE === q.e);
+
+            inputP.disabled = true;
+            inputN.disabled = true;
+            inputE.disabled = true;
+
+            if (allCorrect) {
+                score++;
+                updateHeaderScores();
+            }
+
+            resultsHistory.push({
+                qIndex: currentIdx,
+                name: q.name,
+                symbol: q.symbol,
+                correct: allCorrect,
+                userP, userN, userE,
+                userAns: `${userP}p, ${userN}n, ${userE}e`,
+                expected: `${q.p}p, ${q.n}n, ${q.e}e`
+            });
+
+            renderProgressSegments();
+            showPart2Feedback(q, userP, userN, userE);
+            if (!allCorrect) {
+                renderBohrAtom(q.p, q.n, q.e);
+            }
+
+            document.getElementById('submit-answer-btn').classList.add('hidden');
+            const nextBtn = document.getElementById('next-question-btn');
+            nextBtn.classList.remove('hidden');
+            document.getElementById('next-btn-label').textContent =
+                currentIdx === QUIZ_QUESTIONS.length - 1 ? 'Finish & View Final Score' : 'Next Question';
+        });
+
+        // Advance to Next Question or Finish
+        document.getElementById('next-question-btn').addEventListener('click', () => {
+            if (currentIdx < QUIZ_QUESTIONS.length - 1) {
+                loadQuestion(currentIdx + 1);
+            } else {
+                completeAssessment();
+            }
+        });
+
+        // ==========================================
+        // 7. COMPLETION, MASTER BADGE & PORTAL SYNC
+        // ==========================================
+        function completeAssessment() {
+            const totalScore = part1Score + score;
+            const isMaster = totalScore === TOTAL_POINTS;
+            const isPassed = totalScore >= PASSING_SCORE;
+            const pointsNeeded = Math.max(0, PASSING_SCORE - totalScore);
+            const accuracy = Math.round((totalScore / TOTAL_POINTS) * 100);
+            const badgeTitle = isMaster
+                ? 'Atomic Master'
+                : (isPassed ? 'Lab Specialist' : 'Atom Explorer');
+
+            // Save to localStorage for chemistry.html landing page synchronization
+            const resultPayload = {
+                score: totalScore,
+                total: TOTAL_POINTS,
+                passingScore: PASSING_SCORE,
+                passingPercent: PASSING_PERCENT,
+                passed: isPassed,
+                status: isPassed ? 'Passed' : 'Not Passed',
+                part1Score: part1Score,
+                part1Total: PART1_TOTAL,
+                part2Score: score,
+                part2Total: PART2_TOTAL,
+                accuracy: accuracy,
+                badge: badgeTitle,
+                topic: 'Parts of an Atom',
+                completed: true,
+                timestamp: new Date().toISOString()
+            };
+            localStorage.setItem(KEYS.SCIENCE_RESULT, JSON.stringify(resultPayload));
+
+            // Switch UI to Results Summary
+            document.getElementById('active-workspace-grid').classList.add('hidden');
+            const summarySection = document.getElementById('results-summary-section');
+            summarySection.classList.remove('hidden');
+
+            syncStudentNameUI();
+            document.getElementById('final-p1-score-big').textContent = `${part1Score} / ${PART1_TOTAL}`;
+            document.getElementById('final-p2-score-big').textContent = `${score} / ${PART2_TOTAL}`;
+            document.getElementById('final-score-big').textContent = `${totalScore} / ${TOTAL_POINTS}`;
+            document.getElementById('final-accuracy-big').textContent = `${accuracy}%`;
+            document.getElementById('final-badge-big').textContent = badgeTitle;
+
+            // Color Total Score card & Badge text by pass/fail state
+            const finalScoreCard = document.getElementById('final-score-card');
+            const finalScoreBig = document.getElementById('final-score-big');
+            const finalPassStatus = document.getElementById('final-pass-status');
+            const finalBadgeBig = document.getElementById('final-badge-big');
+
+            if (isPassed) {
+                finalScoreCard.className = 'p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/45';
+                finalScoreBig.className = 'text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono mt-1';
+                finalPassStatus.className = 'text-[11px] font-bold text-emerald-400 mt-0.5';
+                finalPassStatus.innerHTML = `PASSED &bull; Pass: ${PASSING_SCORE}/${TOTAL_POINTS}`;
+                finalBadgeBig.className = `text-xs font-bold mt-0.5 ${isMaster ? 'text-amber-400' : 'text-emerald-400'}`;
+            } else {
+                finalScoreCard.className = 'p-4 rounded-2xl bg-rose-950/30 border border-rose-500/45';
+                finalScoreBig.className = 'text-2xl sm:text-3xl font-extrabold text-rose-400 font-mono mt-1';
+                finalPassStatus.className = 'text-[11px] font-bold text-rose-400 mt-0.5';
+                finalPassStatus.innerHTML = `NOT PASSED &bull; Pass: ${PASSING_SCORE}/${TOTAL_POINTS}`;
+                finalBadgeBig.className = 'text-xs font-bold text-rose-300 mt-0.5';
+            }
+
+            // Status pill & heading
+            const statusPill = document.getElementById('final-status-pill');
+            const statusIcon = document.getElementById('final-status-icon');
+            const statusText = document.getElementById('final-status-text');
+            const headingPrefix = document.getElementById('final-heading-prefix');
+            const nameSpan = document.getElementById('final-student-name');
+            const retryLabel = document.getElementById('retry-quiz-label');
+
+            if (isPassed) {
+                statusPill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-500/40 text-emerald-300 text-xs font-semibold uppercase tracking-wider';
+                statusIcon.innerHTML = '<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>';
+                statusText.textContent = `Passed (${totalScore}/${TOTAL_POINTS}) • Synced to SciMath Portal`;
+                headingPrefix.textContent = isMaster ? 'Outstanding' : 'You Passed';
+                nameSpan.className = isMaster ? 'text-amber-400' : 'text-emerald-400';
+                retryLabel.textContent = isMaster
+                    ? 'Practice Again (Reset Both Parts)'
+                    : 'Try Again for 15/15 Master Badge';
+            } else {
+                statusPill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-950/90 border border-rose-500/40 text-rose-300 text-xs font-semibold uppercase tracking-wider';
+                statusIcon.innerHTML = '<i data-lucide="x-circle" class="w-3.5 h-3.5"></i>';
+                statusText.textContent = `Not Passed (${totalScore}/${TOTAL_POINTS}) • Passing: ${PASSING_SCORE}/${TOTAL_POINTS}`;
+                headingPrefix.textContent = 'Keep Practicing';
+                nameSpan.className = 'text-amber-400';
+                retryLabel.textContent = `Retry to Reach ${PASSING_SCORE}/${TOTAL_POINTS} Passing Score`;
+            }
+
+            // Incomplete part reminder
+            const p1Left = PART1_TOTAL - part1History.length;
+            const p2Left = PART2_TOTAL - resultsHistory.length;
+            const incompleteNotice = document.getElementById('incomplete-notice');
+            const completeRemainingBtn = document.getElementById('complete-remaining-btn');
+            if (p1Left > 0 || p2Left > 0) {
+                incompleteNotice.classList.remove('hidden');
+                const partsMsg = [];
+                if (p1Left > 0) partsMsg.push(`${p1Left} question${p1Left === 1 ? '' : 's'} in Part 1`);
+                if (p2Left > 0) partsMsg.push(`${p2Left} question${p2Left === 1 ? '' : 's'} in Part 2`);
+                document.getElementById('incomplete-notice-text').textContent =
+                    `You still have ${partsMsg.join(' and ')} unanswered.`;
+                completeRemainingBtn.onclick = () => {
+                    if (p1Left > 0) {
+                        const firstUnanswered = PART1_QUESTIONS.findIndex((_, i) => !part1History.some(r => r.qIndex === i));
+                        part1Idx = firstUnanswered >= 0 ? firstUnanswered : 0;
+                        switchMode('part1');
+                    } else {
+                        const firstUnanswered = QUIZ_QUESTIONS.findIndex((_, i) => !resultsHistory.some(r => r.qIndex === i));
+                        currentIdx = firstUnanswered >= 0 ? firstUnanswered : 0;
+                        switchMode('quiz');
+                    }
+                };
+            } else {
+                incompleteNotice.classList.add('hidden');
+            }
+
+            const masterCard = document.getElementById('master-badge-card');
+            const standardCard = document.getElementById('standard-rank-card');
+            const standardIcon = document.getElementById('standard-rank-icon');
+            const standardPill = document.getElementById('standard-pass-pill');
+            const standardTitle = document.getElementById('standard-rank-title');
+            const standardDesc = document.getElementById('standard-rank-desc');
+
+            if (isMaster) {
+                masterCard.classList.remove('hidden');
+                standardCard.classList.add('hidden');
+                document.getElementById('final-rank-subtitle').textContent =
+                    `Flawless performance! You passed with a perfect ${TOTAL_POINTS}/${TOTAL_POINTS} (100%) and unlocked the Atomic Master Badge.`;
+                launchConfettiCelebration(140);
+            } else {
+                masterCard.classList.add('hidden');
+                standardCard.classList.remove('hidden');
+                standardTitle.textContent = `Rank Earned: ${badgeTitle}`;
+
+                if (isPassed) {
+                    standardCard.className = 'rounded-2xl p-6 bg-emerald-950/35 border border-emerald-500/45 text-center space-y-2.5 transition-colors';
+                    standardIcon.className = 'w-14 h-14 mx-auto rounded-2xl bg-emerald-950 border border-emerald-500/50 flex items-center justify-center text-emerald-400 mb-2';
+                    standardIcon.innerHTML = '<i data-lucide="badge-check" class="w-7 h-7"></i>';
+                    standardPill.className = 'inline-flex items-center px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-emerald-500/20 border border-emerald-400/50 text-emerald-300';
+                    standardPill.innerHTML = `PASSED &bull; ${totalScore} / ${TOTAL_POINTS} (${accuracy}%)`;
+                    standardDesc.innerHTML = `You met the <strong class="text-emerald-300">${PASSING_SCORE} / ${TOTAL_POINTS} (${PASSING_PERCENT}%)</strong> passing requirement! Score all <strong class="text-amber-300">${TOTAL_POINTS} / ${TOTAL_POINTS}</strong> to unlock the <strong class="text-emerald-400">Atomic Master Badge</strong>.`;
+                    document.getElementById('final-rank-subtitle').textContent =
+                        `You passed with ${totalScore} out of ${TOTAL_POINTS} (${accuracy}% — Part 1: ${part1Score}/5, Part 2: ${score}/10).`;
+                    launchConfettiCelebration(70);
+                } else {
+                    standardCard.className = 'rounded-2xl p-6 bg-rose-950/30 border border-rose-500/45 text-center space-y-2.5 transition-colors';
+                    standardIcon.className = 'w-14 h-14 mx-auto rounded-2xl bg-rose-950 border border-rose-500/50 flex items-center justify-center text-rose-400 mb-2';
+                    standardIcon.innerHTML = '<i data-lucide="alert-circle" class="w-7 h-7"></i>';
+                    standardPill.className = 'inline-flex items-center px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-rose-500/20 border border-rose-400/50 text-rose-300';
+                    standardPill.innerHTML = `NOT PASSED &bull; ${totalScore} / ${TOTAL_POINTS} (${accuracy}%)`;
+                    standardDesc.innerHTML = `You need <strong class="text-rose-300">${pointsNeeded} more point${pointsNeeded === 1 ? '' : 's'}</strong> to reach the passing score of <strong class="text-emerald-300">${PASSING_SCORE} / ${TOTAL_POINTS} (${PASSING_PERCENT}%)</strong>. Review your missed questions below and try again!`;
+                    document.getElementById('final-rank-subtitle').textContent =
+                        `You scored ${totalScore} out of ${TOTAL_POINTS} (${accuracy}%). A minimum of ${PASSING_SCORE}/${TOTAL_POINTS} (${PASSING_PERCENT}%) is required to pass.`;
+                }
+            }
+
+            // Re-render dynamically replaced Lucide icons inside summary section
+            if (window.lucide) {
+                lucide.createIcons({ root: summarySection });
+            }
+
+            // Populate Part 1 Breakdown List
+            const p1BreakdownList = document.getElementById('p1-breakdown-list');
+            p1BreakdownList.innerHTML = '';
+            PART1_QUESTIONS.forEach((q, idx) => {
+                const item = part1History.find(r => r.qIndex === idx);
+                const statusClass = !item
+                    ? 'bg-slate-900/60 border-slate-700 text-slate-400'
+                    : (item.correct ? 'bg-emerald-950/30 border-emerald-500/30 text-slate-200' : 'bg-rose-950/30 border-rose-500/30 text-slate-200');
+                const badgeClass = !item
+                    ? 'bg-slate-800 text-slate-400'
+                    : (item.correct ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300');
+                const detailLine = !item
+                    ? 'Unanswered'
+                    : (item.correct ? `Correct: ${item.correctText}` : `Yours: ${item.selectedText} | Ans: ${item.correctText}`);
+                const ptsText = !item ? '&mdash;' : (item.correct ? '+1 pt' : '0 pt');
+                const ptsColor = !item ? 'text-slate-500' : (item.correct ? 'text-emerald-400' : 'text-rose-400');
+
+                const row = document.createElement('div');
+                row.className = `p-3 rounded-xl border flex items-center justify-between gap-3 text-xs ${statusClass}`;
+                row.innerHTML = `
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-6 h-6 shrink-0 rounded-lg font-mono font-bold flex items-center justify-center ${badgeClass}">${idx + 1}</span>
+                        <div>
+                            <div class="font-bold text-white">${q.category}</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">${detailLine}</div>
+                        </div>
+                    </div>
+                    <span class="font-mono font-bold shrink-0 ${ptsColor}">${ptsText}</span>
+                `;
+                p1BreakdownList.appendChild(row);
+            });
+
+            // Populate Part 2 Breakdown List
+            const breakdownList = document.getElementById('breakdown-list');
+            breakdownList.innerHTML = '';
+            QUIZ_QUESTIONS.forEach((q, idx) => {
+                const item = resultsHistory.find(r => r.qIndex === idx);
+                const statusClass = !item
+                    ? 'bg-slate-900/60 border-slate-700 text-slate-400'
+                    : (item.correct ? 'bg-emerald-950/30 border-emerald-500/30 text-slate-200' : 'bg-rose-950/30 border-rose-500/30 text-slate-200');
+                const badgeClass = !item
+                    ? 'bg-slate-800 text-slate-400'
+                    : (item.correct ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300');
+                const detailLine = !item
+                    ? 'Unanswered'
+                    : (item.correct ? item.expected : `Yours: ${item.userAns} | Ans: ${item.expected}`);
+                const ptsText = !item ? '&mdash;' : (item.correct ? '+1 pt' : '0 pt');
+                const ptsColor = !item ? 'text-slate-500' : (item.correct ? 'text-emerald-400' : 'text-rose-400');
+
+                const row = document.createElement('div');
+                row.className = `p-3 rounded-xl border flex items-center justify-between gap-2 text-xs ${statusClass}`;
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-6 h-6 shrink-0 rounded-lg font-mono font-bold flex items-center justify-center ${badgeClass}">${idx + 1}</span>
+                        <div>
+                            <div class="font-bold text-white">${q.name} (${q.symbol})</div>
+                            <div class="font-mono text-[11px] text-slate-400">${detailLine}</div>
+                        </div>
+                    </div>
+                    <span class="font-mono font-bold shrink-0 ${ptsColor}">${ptsText}</span>
+                `;
+                breakdownList.appendChild(row);
+            });
+
+            if (isPassed) {
+                showToast('Assessment Passed!', `${totalScore}/${TOTAL_POINTS} (${accuracy}%) — Passed (min ${PASSING_SCORE}/${TOTAL_POINTS}). Synced to SciMath Portal.`);
+            } else {
+                showToast('Score Saved — Not Passed', `${totalScore}/${TOTAL_POINTS} (${accuracy}%) — Passing score is ${PASSING_SCORE}/${TOTAL_POINTS}. Review & retry.`, 'warning');
+            }
+        }
+
+        // Retry Assessment (Resets Part 1 + Part 2)
+        document.getElementById('retry-quiz-btn').addEventListener('click', () => {
+            part1Idx = 0;
+            part1Score = 0;
+            part1SelectedOption = null;
+            part1History = [];
+
+            currentIdx = 0;
+            score = 0;
+            questionAnswered = false;
+            resultsHistory = [];
+
+            updateHeaderScores();
+            document.getElementById('results-summary-section').classList.add('hidden');
+            document.getElementById('active-workspace-grid').classList.remove('hidden');
+            switchMode('part1');
+        });
+
+        // ==========================================
+        // 8. SANDBOX MODE & MODE SWITCHER CONTROLS
+        // ==========================================
+        const tabPart1Btn = document.getElementById('tab-part1-btn');
+        const tabQuizBtn = document.getElementById('tab-quiz-btn');
+        const tabSandboxBtn = document.getElementById('tab-sandbox-btn');
+
+        const part1View = document.getElementById('part1-view');
+        const quizView = document.getElementById('quiz-view');
+        const sandboxView = document.getElementById('sandbox-view');
+
+        const sbSliderP = document.getElementById('sb-slider-p');
+        const sbSliderN = document.getElementById('sb-slider-n');
+        const sbSliderE = document.getElementById('sb-slider-e');
+
+        function updateSandbox() {
+            clearBohrHighlight();
+            const p = parseInt(sbSliderP.value, 10);
+            const n = parseInt(sbSliderN.value, 10);
+            const e = parseInt(sbSliderE.value, 10);
+
+            document.getElementById('sb-val-p').textContent = p;
+            document.getElementById('sb-val-n').textContent = n;
+            document.getElementById('sb-val-e').textContent = e;
+
+            const elInfo = ELEMENTS_LOOKUP[p] || { sym: '?', name: 'Unknown' };
+            const charge = p - e;
+            const chargeSuffix = charge === 0 ? '' : (charge > 0 ? (charge === 1 ? '⁺' : `${charge}⁺`) : (charge === -1 ? '⁻' : `${Math.abs(charge)}⁻`));
+
+            document.getElementById('sb-symbol-box').textContent = `${elInfo.sym}${chargeSuffix}`;
+            document.getElementById('sb-element-name').textContent = `${elInfo.name}-${p + n}`;
+            document.getElementById('sb-notation').textContent = `Atomic Number (Z) = ${p} • Mass Number (A) = ${p + n}`;
+
+            const ionTag = document.getElementById('sb-ion-tag');
+            if (charge === 0) {
+                ionTag.textContent = 'Neutral Atom';
+                ionTag.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-500/30';
+            } else if (charge > 0) {
+                ionTag.textContent = `Cation (+${charge})`;
+                ionTag.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-950 text-rose-300 border border-rose-500/30';
+            } else {
+                ionTag.textContent = `Anion (${charge})`;
+                ionTag.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-950 text-cyan-300 border border-cyan-500/30';
+            }
+
+            document.getElementById('visualizer-kicker').textContent = 'Free Sandbox';
+            document.getElementById('visualizer-kicker').className = 'text-[11px] font-mono uppercase tracking-wider text-cyan-400 font-semibold';
+            document.getElementById('visualizer-subtitle').textContent = `Sandbox: ${elInfo.name}`;
+            renderBohrAtom(p, n, e);
+        }
+
+        [sbSliderP, sbSliderN, sbSliderE].forEach(sl => sl.addEventListener('input', updateSandbox));
+
+        document.getElementById('sandbox-random-btn').addEventListener('click', () => {
+            const randP = Math.floor(Math.random() * 18) + 1;
+            const randN = randP + (Math.random() > 0.6 ? 1 : 0);
+            const randOffset = Math.random() > 0.65 ? (Math.random() > 0.5 ? 1 : -1) : 0;
+            sbSliderP.value = randP;
+            sbSliderN.value = randN;
+            sbSliderE.value = Math.max(0, Math.min(18, randP + randOffset));
+            updateSandbox();
+        });
+
+        function switchMode(mode) {
+            if (!document.getElementById('results-summary-section').classList.contains('hidden')) {
+                document.getElementById('results-summary-section').classList.add('hidden');
+                document.getElementById('active-workspace-grid').classList.remove('hidden');
+            }
+
+            const inactiveCls = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition-all whitespace-nowrap';
+            tabPart1Btn.className = inactiveCls;
+            tabQuizBtn.className = inactiveCls;
+            tabSandboxBtn.className = inactiveCls;
+
+            part1View.classList.add('hidden');
+            quizView.classList.add('hidden');
+            sandboxView.classList.add('hidden');
+
+            if (mode === 'part1') {
+                part1View.classList.remove('hidden');
+                tabPart1Btn.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 text-slate-950 shadow-md transition-all whitespace-nowrap';
+                loadPart1Question(part1Idx);
+            } else if (mode === 'sandbox') {
+                sandboxView.classList.remove('hidden');
+                tabSandboxBtn.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-cyan-600 text-white shadow-md transition-all whitespace-nowrap';
+                updateSandbox();
+            } else {
+                quizView.classList.remove('hidden');
+                tabQuizBtn.className = 'flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white shadow-md transition-all whitespace-nowrap';
+                loadQuestion(currentIdx);
+            }
+        }
+
+        tabPart1Btn.addEventListener('click', () => switchMode('part1'));
+        tabQuizBtn.addEventListener('click', () => switchMode('quiz'));
+        tabSandboxBtn.addEventListener('click', () => switchMode('sandbox'));
+        document.getElementById('return-to-part1-btn').addEventListener('click', () => switchMode('part1'));
+        document.getElementById('return-to-quiz-btn').addEventListener('click', () => switchMode('quiz'));
+
+        // Formula Guide Toggle
+        document.getElementById('toggle-formulas-btn').addEventListener('click', () => {
+            document.getElementById('formulas-drawer').classList.toggle('hidden');
+            document.getElementById('formulas-chevron').classList.toggle('rotate-180');
+        });
+
+        // ==========================================
+        // 9. CONFETTI CELEBRATION FOR PASS & MASTER
+        // ==========================================
+        let confettiAnimId = null;
+        function launchConfettiCelebration(pieceCount = 130) {
+            if (confettiAnimId) {
+                cancelAnimationFrame(confettiAnimId);
+                confettiAnimId = null;
+            }
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#10b981', '#fbbf24', '#22d3ee', '#f43f5e', '#a78bfa'];
+            const pieces = Array.from({ length: pieceCount }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                w: Math.random() * 9 + 5,
+                h: Math.random() * 5 + 3,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: Math.random() * 3 + 2,
+                vx: (Math.random() - 0.5) * 2.5,
+                rot: Math.random() * Math.PI * 2,
+                vRot: (Math.random() - 0.5) * 0.15
+            }));
+
+            let frame = 0;
+            function animateConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.vy;
+                    p.x += p.vx;
+                    p.rot += p.vRot;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                frame++;
+                if (frame < 240) {
+                    confettiAnimId = requestAnimationFrame(animateConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    confettiAnimId = null;
+                }
+            }
+            animateConfetti();
+        }
+
+        // ==========================================
+        // 10. BOOT APPLICATION ON LOAD
+        // ==========================================
+        window.onload = function() {
+            syncStudentNameUI();
+            updateHeaderScores();
+            switchMode('part1');
+        };
+    </script>
+</body>
+</html>
